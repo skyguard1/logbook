@@ -1,3 +1,7 @@
+<header class="list-heading">
+  <h1><%= expand ? '最新笔记' : page.category || page.tag || [__('archive_a'), page.year, page.month].filter(Boolean).join(' · ') %></h1>
+  <% if (page.total > 1){ %><span>第 <%= page.current %> / <%= page.total %> 页</span><% } %>
+</header>
 <% if (expand){ %>
   <% page.posts.each(function(post){ %>
     <%- partial('article', {post: post, index: true}) %>

@@ -3,9 +3,9 @@
 ## Source: https://github.com/hexojs/hexo/
 
 # Site
-title: Code Xing的主页
-subtitle: '欢迎来到Code Xing的主页'
-description: ''
+title: Code Xing · 技术笔记
+subtitle: '从 Linux 内核到推荐系统，记录原理与工程实践。'
+description: 'Code Xing 的个人知识库，收录系统、数据工程与机器学习笔记。'
 keywords:
 author: Code Xing
 language: zh-CN  # 指定语言，会影响主题显示的语言，按需修改
@@ -98,6 +98,11 @@ ignore:
 ## Plugins: https://hexo.io/plugins/
 ## Themes: https://hexo.io/themes/
 theme: landscape  # 指定主题
+feed:
+  type: atom
+  path: atom.xml
+  content: false
+  autodiscovery: false # The theme already renders feed_tag().
 
 # Deployment
 ## Docs: https://hexo.io/docs/one-command-deployment

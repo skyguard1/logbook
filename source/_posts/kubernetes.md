@@ -1,16 +1,16 @@
 ---
-title: kubernetes_service
+title: Kubernetes 高可用实战：节点宕机后如何保障服务可用
 date: 2024-10-21 11:09:42
+categories: [kubernetes]
+description: 集群中一台节点宕机后，流量何时切走？Pod 何时重新调度？从网络、存储和应用三个层面分析故障恢复流程，梳理影响服务恢复时间的关键配置。
 ---
 
-## Kubernetes高可用实战干货
+> {% post_link kubernetes/Kubernetes高可用实战干货 查看带集群架构图的版本 %}
 
-| 导语 本文先介绍了Kubernetes集群高可用的整体架构，之后基于该架构从网络，存储，以及应用层面分析了当节点宕机时可能会出现的问题以及对应的解决方案，希望对Kubernetes高可用实践有所助益。实际生产环境需要综合上述因素全面考虑，将整体服务的恢复时间控制在一个可以接受的范围内
-在企业生产环境，Kubernetes高可用是一个必不可少的特性，其中最通用的场景就是如何在Kubernetes集群宕机一个节点的情况下保障服务依旧可用
+一台工作节点突然宕机，集群里的服务还能正常响应吗？下面从网络、存储和应用三个层面分析故障恢复过程，以及如何将恢复时间控制在可接受的范围内。
 
-本文就针对这个场景下在实现集群和应用高可用过程中遇到的各种问题进行一个梳理和总结
+## 整体架构
 
-整体架构
 本文描述的高可用方案对应架构如下：
 
 control plane node
@@ -27,7 +27,7 @@ kube-apiserver前面顶一个LB；work节点kubelet以及kube-proxy组件对接L
 work node
 工作节点上部署应用，应用按照反亲和部署多个副本，使副本调度在不同的work node上，这样如果其中一个副本所在的母机宕机了，理论上通过Kubernetes service可以把请求切换到另外副本上，使服务依旧可用
 
-网络
+## 网络
 针对上述架构，我们分析一下实际环境中节点宕机对网络层面带来的影响
 
 service backend剔除
@@ -211,7 +211,7 @@ I0811 04:07:25.148266       1 event.go:209] Event(v1.ObjectReference{Kind:"Pod",
 
 另外，注意force detaching逻辑只会在pod被force delete的时候触发，正常delete不会触发该逻辑
 
-存储
+## 存储
 对于存储，可以分为Kubernetes系统存储和应用存储，系统存储专指etcd；而应用存储一般来说只考虑persistent volume
 
 系统存储 - etcd
@@ -228,7 +228,7 @@ etcd使用Raft一致性算法(leader selection + log replication + safety)中的
 
 通过实现对上述StatefulSet/Deployment工作负载类型应用(CSI Driver+Identity Controller以及external-attacher+external-provisioner)的高可用即可
 
-应用
+## 应用
 Stateless Application
 对于无状态的服务(通常部署为deployment工作负载)，我们可以直接通过设置反亲和+多副本来实现高可用，例如nginx服务：
 

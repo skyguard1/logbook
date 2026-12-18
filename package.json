@@ -7,15 +7,19 @@
     "clean": "hexo clean",
     "deploy": "hexo deploy",
     "server": "hexo server",
+    "test": "npm run test:layout && node tools/test_category_widget.cjs && npm run test:links",
+    "test:links": "node tools/test_site_links.cjs",
     "test:layout": "node tools/test_legacy_article_layout.cjs"
   },
   "hexo": {
     "version": "8.1.2"
   },
   "dependencies": {
+    "cheerio": "^1.1.2",
     "hexo": "^8.1.2",
     "hexo-generator-archive": "^2.0.0",
     "hexo-generator-category": "^2.0.0",
+    "hexo-generator-feed": "^4.0.0",
     "hexo-generator-index": "^4.0.0",
     "hexo-generator-tag": "^2.0.0",
     "hexo-renderer-ejs": "^2.0.0",
@@ -23,6 +27,7 @@
     "hexo-renderer-stylus": "^3.0.1",
     "hexo-server": "^3.0.0",
     "hexo-theme-landscape": "^1.0.0",
+    "linkify-it": "^5.0.0",
     "parse5": "8.1.1"
   }
 }

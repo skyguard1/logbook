@@ -1,44 +1,53 @@
 <header id="header">
   <div id="top-nav">
-    <div class="top-nav-inner">
-      <nav id="main-nav">
-        <button id="main-nav-toggle" class="nav-icon" type="button" aria-label="导航菜单" aria-controls="mobile-nav" aria-expanded="false">菜单</button>
+    <div class="top-nav-inner outer">
+      <nav id="main-nav" aria-label="主导航">
+        <button id="main-nav-toggle" class="nav-icon" type="button" aria-label="导航菜单" aria-controls="mobile-nav" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>菜单
+        </button>
         <% for (var i in theme.menu){ %>
-          <a class="main-nav-link" href="<%- url_for(theme.menu[i]) %>"><%= i %></a>
+          <a class="main-nav-link" href="<%= url_for(theme.menu[i]) %>"<% if ((i === 'Home' && is_home()) || (i === 'Archives' && is_archive())) { %> aria-current="page"<% } %>><%= i %></a>
         <% } %>
       </nav>
-      <nav id="sub-nav">
+      <nav id="sub-nav" aria-label="站点工具">
         <% if (theme.links) { %>
           <% for (const i in theme.links) {%>
-            <a class="nav-icon" href="<%- url_for(theme.links[i]) %>"><span class="fa fa-<%= i %>"></span></a>
+            <a class="nav-icon" href="<%= url_for(theme.links[i]) %>"><%= i %></a>
           <% } %>
         <% } %>
         <% if (theme.rss){ %>
-          <a class="nav-icon" href="<%- url_for(theme.rss) %>" title="<%= __('rss_feed') %>"><span class="fa fa-rss"></span></a>
+          <a class="nav-icon" href="<%= url_for(theme.rss) %>" aria-label="<%= __('rss_feed') %>" title="<%= __('rss_feed') %>">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="19" r="1.5" fill="currentColor"/><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/></svg>
+          </a>
         <% } %>
-        <a class="nav-icon nav-search-btn" title="<%= __('search') %>"><span class="fa fa-search"></span></a>
+        <button class="nav-icon nav-search-btn" type="button" aria-haspopup="dialog" aria-controls="search-form-wrap">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>搜索<kbd>/</kbd>
+        </button>
       </nav>
-      <div id="search-form-wrap">
-        <%- search_form({button: '&#xF002;', text: __('search')}) %>
-      </div>
+      <dialog id="search-form-wrap" aria-label="搜索笔记" data-index="<%= url_for('search.json') %>">
+        <form method="dialog" class="search-form">
+          <input type="search" class="search-form-input" placeholder="输入标题或分类…" aria-label="标题或分类" autocomplete="off" autofocus>
+          <button type="button" class="search-close" aria-label="关闭搜索">关闭</button>
+        </form>
+        <p id="search-status" role="status"></p>
+        <ul id="search-results"></ul>
+      </dialog>
     </div>
   </div>
-  <div id="banner"></div>
   <div id="header-outer" class="outer">
-    <div id="header-title" class="inner">
-      <h1 id="logo-wrap">
-        <a href="<%- url_for() %>" id="logo">
-          <% if (theme.logo_icon){ %>
-            <img class="logo-icon" src="<%- url_for(theme.logo_icon) %>" alt="logo">
-          <% } %>
-          <span class="logo-text"><%= config.title %></span>
-        </a>
-      </h1>
-      <% if (theme.subtitle || config.subtitle){ %>
-        <h2 id="subtitle-wrap">
-          <a href="<%- url_for() %>" id="subtitle"><%= theme.subtitle || config.subtitle %></a>
-        </h2>
-      <% } %>
-    </div>
+    <div id="banner" aria-hidden="true"></div>
+    <a href="<%= url_for() %>" id="logo">
+      <% if (theme.logo_icon){ %><img class="logo-icon" src="<%= url_for(theme.logo_icon) %>" alt=""><% } %>
+      <span><%= config.title %></span>
+    </a>
+    <% if (is_home()){ %>
+      <p id="subtitle"><%= theme.subtitle || config.subtitle %></p>
+      <div class="collection-stats">
+        <a href="<%= url_for(config.archive_dir + '/') %>"><strong><%= site.posts.length %></strong> 篇笔记</a>
+        <% if (theme.sidebar && theme.widgets.includes('category')){ %>
+          <a href="#sidebar"><strong><%= site.categories.filter(c => !c.parent).length %></strong> 个主题 ↓</a>
+        <% } %>
+      </div>
+    <% } %>
   </div>
 </header>

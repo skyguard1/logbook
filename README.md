@@ -2,6 +2,33 @@
 
 个人知识库（Hexo）。
 
+## 本地预览与链接检查
+
+已在 Node 20.19.0 下验证。构建不依赖原始导出文件。
+
+```zsh
+npm ci
+npm run clean
+npm run build
+npm test
+npm run server
+```
+
+打开 <http://localhost:4000/logbook/>，按 `/` 按标题或分类搜索。搜索索引 `search.json` 和摘要订阅 `atom.xml` 均在构建时生成。
+`npm run test:links` 离线核对已构建页面、站内跳转、页内锚点、图片、搜索和订阅；对外部网址仅检查格式和已知内网域名，不向第三方批量发请求。
+可选：预览服务器运行时，在安装了 Playwright 和 Chrome 的环境中运行 `python3 tools/validate_knowledge_ui.py` 检查搜索、分类和图片加载。
+
+`scripts/knowledge.js` 渲染时清理导入内容，保留可确认的公开引用，无法解析的内网跳转只保留说明文字。
+这一过程不清理 Git 历史、原始 Markdown、图片中的姓名或水印，请在发布前另行检查。
+
+重新导入文章后，若本机有全部九个 `~/Documents` 来源目录，可在安装了 `tools/requirements-import.txt` 的 Python 环境中运行：
+
+```zsh
+python3 -B tools/collect_references.py
+```
+
+该步骤按离线导出标识更新 `tools/article-references.json`，将能唯一匹配的旧版 PNG 插图保存到 `source/images/restored/`，不修改原文。复核变更后，重新清理、构建并运行测试。
+
 ## 推荐算法知识库
 
 `~/Documents/推荐算法` 的 HTML 整理在 **推荐算法 → 技术主题** 分类下：

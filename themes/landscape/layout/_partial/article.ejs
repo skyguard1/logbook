@@ -1,9 +1,9 @@
 <article id="<%= post.layout %>-<%= post.slug %>" class="h-entry article <%= index ? 'article-list-item' : 'article-detail' %> article-type-<%= post.layout %>" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
-  <div class="article-meta">
-    <%- partial('post/date', {class_name: 'article-date', date_format: null}) %>
-    <%- partial('post/category') %>
-  </div>
   <div class="article-inner">
+    <div class="article-meta">
+      <%- partial('post/category') %>
+      <%- partial('post/date', {class_name: 'article-date', date_format: null}) %>
+    </div>
     <%- partial('post/gallery') %>
     <% if (post.link || post.title){ %>
       <header class="article-header">
@@ -17,23 +17,13 @@
       </header>
     <% } %>
     <% if (index){ %>
-      <%
-        // Build a short summary from the post content if no explicit excerpt
-        // / description was provided in the front-matter. Strip HTML tags,
-        // collapse whitespace, take the first ~180 characters.
-        var summary = post.description || post.excerpt;
-        if (!summary && post.content) {
-          var raw = post.content.replace(/<[^>]+>/g, ' ').replace(/&[#a-zA-Z0-9]+;/g, ' ').replace(/\s+/g, ' ').trim();
-          summary = raw.length > 180 ? raw.slice(0, 180) + '…' : raw;
-        }
-      %>
-      <% if (summary){ %>
+      <% if (post.description){ %>
         <div class="article-entry article-excerpt" itemprop="description">
-          <p><%= summary %></p>
+          <p><%= post.description %></p>
         </div>
       <% } %>
       <div class="article-list-footer">
-        <a class="article-more-link-btn" href="<%- url_for(post.path) %>">阅读全文 &raquo;</a>
+        <a class="article-more-link-btn" href="<%= url_for(post.path) %>">阅读全文 <span aria-hidden="true">→</span></a>
       </div>
     <% } %>
     <% if (!index){ %>
@@ -41,7 +31,7 @@
       <%- post.content %>
     </div>
     <footer class="article-footer">
-      <a data-url="<%- post.permalink %>" data-id="<%= post._id %>" data-title="<%= post.title %>" class="article-share-link"><span class="fa fa-share"><%= __('share') %></span></a>
+      <button type="button" class="article-share-link" aria-live="polite">复制文章链接</button>
       <% if (post.comments && theme.disqus_shortname){ %>
         <a href="<%- post.permalink %>#disqus_thread" class="article-comment-link"><span class="fa fa-comment"><%= __('comment') %></span></a>
       <% } %>

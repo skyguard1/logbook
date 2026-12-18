@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html>
+<html lang="<%= config.language %>">
 <%- partial('_partial/head') %>
-<body>
+<body class="<%= is_home() ? 'home' : 'reading' %>">
   <div id="container">
     <div id="wrap">
-      <%- partial('_partial/header', null, {cache: !config.relative_link}) %>
+      <%- partial('_partial/header') %>
       <div class="outer main-outer">
-        <section id="main"><%- body %></section>
+        <main id="main"><%- body %></main>
         <% if (theme.sidebar && theme.sidebar !== 'bottom'){ %>
           <%- partial('_partial/sidebar', null, {cache: !config.relative_link}) %>
         <% } %>

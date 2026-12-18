@@ -1,101 +1,110 @@
 (function($){
-  // Search
-  var $searchWrap = $('#search-form-wrap'),
-    isSearchAnim = false,
-    searchAnimDuration = 200;
+  const dialog = document.querySelector('#search-form-wrap');
+  const input = dialog.querySelector('input');
+  const results = dialog.querySelector('#search-results');
+  const status = dialog.querySelector('#search-status');
+  let index;
 
-  var startSearchAnim = function(){
-    isSearchAnim = true;
-  };
-
-  var stopSearchAnim = function(callback){
-    setTimeout(function(){
-      isSearchAnim = false;
-      callback && callback();
-    }, searchAnimDuration);
-  };
-
-  $('.nav-search-btn').on('click', function(){
-    if (isSearchAnim) return;
-
-    startSearchAnim();
-    $searchWrap.addClass('on');
-    stopSearchAnim(function(){
-      $('.search-form-input').focus();
-    });
-  });
-
-  $('.search-form-input').on('blur', function(){
-    startSearchAnim();
-    $searchWrap.removeClass('on');
-    stopSearchAnim();
-  });
-
-  // Share
-  $('body').on('click', function(){
-    $('.article-share-box.on').removeClass('on');
-  }).on('click', '.article-share-link', function(e){
-    e.stopPropagation();
-
-    var $this = $(this),
-      url = $this.attr('data-url'),
-      encodedUrl = encodeURIComponent(url),
-      id = 'article-share-box-' + $this.attr('data-id'),
-      title = $this.attr('data-title'),
-      offset = $this.offset();
-
-    if ($('#' + id).length){
-      var box = $('#' + id);
-
-      if (box.hasClass('on')){
-        box.removeClass('on');
-        return;
-      }
-    } else {
-      var html = [
-        '<div id="' + id + '" class="article-share-box">',
-          '<input class="article-share-input" value="' + url + '">',
-          '<div class="article-share-links">',
-            '<a href="https://twitter.com/intent/tweet?text=' + encodeURIComponent(title) + '&url=' + encodedUrl + '" class="article-share-twitter" target="_blank" title="Twitter"><span class="fa fa-twitter"></span></a>',
-            '<a href="https://www.facebook.com/sharer.php?u=' + encodedUrl + '" class="article-share-facebook" target="_blank" title="Facebook"><span class="fa fa-facebook"></span></a>',
-            '<a href="http://pinterest.com/pin/create/button/?url=' + encodedUrl + '" class="article-share-pinterest" target="_blank" title="Pinterest"><span class="fa fa-pinterest"></span></a>',
-            '<a href="https://www.linkedin.com/shareArticle?mini=true&url=' + encodedUrl + '" class="article-share-linkedin" target="_blank" title="LinkedIn"><span class="fa fa-linkedin"></span></a>',
-          '</div>',
-        '</div>'
-      ].join('');
-
-      var box = $(html);
-
-      $('body').append(box);
+  function search(){
+    if (!index) return;
+    const query = input.value.trim().toLowerCase();
+    const terms = query.split(/\s+/);
+    const matches = index.filter(entry => terms.every(term => entry.key.includes(term)));
+    status.textContent = !query ? '最近更新' : matches.length ? `找到 ${matches.length} 篇笔记` : '没有找到笔记，请更换关键词';
+    results.replaceChildren();
+    for (const entry of matches.slice(0, query ? matches.length : 5)) {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      const category = document.createElement('small');
+      link.href = entry.path;
+      link.textContent = entry.title;
+      category.textContent = entry.category;
+      link.append(category);
+      item.append(link);
+      results.append(item);
     }
+    results.scrollTop = 0;
+  }
 
-    $('.article-share-box.on').hide();
+  async function openSearch(){
+    dialog.showModal();
+    input.select();
+    if (!index) {
+      status.textContent = '正在加载笔记…';
+      try {
+        const response = await fetch(dialog.dataset.index);
+        if (!response.ok) throw new Error('Index unavailable');
+        const entries = await response.json();
+        index = entries.filter(entry => new URL(entry.path, location.href).origin === location.origin)
+          .map(entry => ({ ...entry, key: `${entry.title} ${entry.category}`.toLowerCase() }));
+      } catch {
+        status.textContent = '索引加载失败，请重新打开搜索或使用 Archives 浏览。';
+      }
+    }
+    search();
+  }
 
-    box.css({
-      top: offset.top + 25,
-      left: offset.left
-    }).addClass('on');
-  }).on('click', '.article-share-box', function(e){
-    e.stopPropagation();
-  }).on('click', '.article-share-box-input', function(){
-    $(this).select();
-  }).on('click', '.article-share-box-link', function(e){
+  $('.nav-search-btn').on('click', openSearch);
+  $('.search-close').on('click', () => dialog.close());
+  dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
+  dialog.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !e.isComposing) {
+      e.preventDefault();
+      dialog.close();
+    }
+  });
+  input.addEventListener('input', search);
+  dialog.querySelector('form').addEventListener('submit', e => {
     e.preventDefault();
-    e.stopPropagation();
+    results.querySelector('a')?.click();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key !== '/' || dialog.open || e.metaKey || e.ctrlKey || e.altKey || e.target.isContentEditable ||
+        e.target.matches('input,textarea,select')) return;
+    e.preventDefault();
+    setMobileNav(false);
+    openSearch();
+  });
+  window.addEventListener('pagehide', () => dialog.close());
 
-    window.open(this.href, 'article-share-box-window-' + Date.now(), 'width=500,height=450');
+  $('.article-share-link').on('click', async function(){
+    const url = location.origin + location.pathname;
+    try {
+      await navigator.clipboard.writeText(url);
+      this.textContent = '链接已复制';
+      setTimeout(() => { this.textContent = '复制文章链接'; }, 2000);
+    } catch {
+      window.prompt('请复制文章链接', url);
+    }
+  });
+
+  // Keep parent categories navigable and all children usable without JavaScript.
+  $('.widget .category-list-child').each(function(i){
+    const link = this.parentNode.querySelector('a');
+    const toggle = document.createElement('button');
+    this.id = 'category-children-' + i;
+    this.hidden = !Array.from(this.querySelectorAll('a')).some(a => location.pathname.startsWith(a.pathname));
+    toggle.className = 'category-toggle';
+    toggle.type = 'button';
+    toggle.setAttribute('aria-controls', this.id);
+    toggle.setAttribute('aria-label', link.textContent + ' 子分类');
+    toggle.setAttribute('aria-expanded', String(!this.hidden));
+    toggle.addEventListener('click', () => {
+      this.hidden = !this.hidden;
+      toggle.setAttribute('aria-expanded', String(!this.hidden));
+    });
+    this.before(toggle);
   });
 
   // Caption
   $('.article-entry').each(function(i){
     $(this).find('img').each(function(){
-      if ($(this).parent().hasClass('fancybox') || $(this).parent().is('a')) return;
+      if (!this.getAttribute('src') || $(this).closest('a').length) return;
 
-      var alt = this.alt;
+      const alt = this.alt.trim();
+      if (alt && !/^(图示|image|图片)$/i.test(alt)) $(this).after($('<span class="caption">').text(alt));
 
-      if (alt) $(this).after('<span class="caption">' + alt + '</span>');
-
-      $(this).wrap('<a href="' + this.src + '" data-fancybox=\"gallery\" data-caption="' + alt + '"></a>')
+      $(this).wrap($('<a>').attr({ href: this.src, 'data-fancybox': 'gallery', 'aria-label': alt || '放大图片' }));
     });
 
     $(this).find('.fancybox').each(function(){
