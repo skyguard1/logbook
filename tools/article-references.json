@@ -1,0 +1,525 @@
+{
+  "_posts/algorithm/模型训练与推理/Darwin 多模态模型自动化生产与实践--74ff5153f5.md": {
+    "labels": {
+      "视频多模态预训练模型的生产及实践": "_posts/algorithm/模型训练与推理/视频多模态预训练模型的生产及实践--e2f24b2529.md"
+    }
+  },
+  "_posts/algorithm/广告算法/CPM合约广告算法系统系列（一）：概述--5bbc8916dd.md": {
+    "labels": {
+      "频次模型": "_posts/algorithm/广告算法/CPM合约广告算法系统系列（六）：频次模型--e4b6d0fc5d.md"
+    }
+  },
+  "_posts/algorithm/广告算法/CPM合约广告算法系统系列（三）：库存模型--15614697c7.md": {
+    "labels": {
+      "频次模型": "_posts/algorithm/广告算法/CPM合约广告算法系统系列（六）：频次模型--e4b6d0fc5d.md"
+    }
+  },
+  "_posts/algorithm/广告算法/CPM合约广告算法系统系列（二）：库存预估--363526fb18.md": {
+    "labels": {
+      "频次模型": "_posts/algorithm/广告算法/CPM合约广告算法系统系列（六）：频次模型--e4b6d0fc5d.md"
+    }
+  },
+  "_posts/algorithm/广告算法/CPM合约广告算法系统系列（五）：在线分配--ad87c6750d.md": {
+    "labels": {
+      "频次模型": "_posts/algorithm/广告算法/CPM合约广告算法系统系列（六）：频次模型--e4b6d0fc5d.md"
+    }
+  },
+  "_posts/algorithm/广告算法/CPM合约广告算法系统系列（四）：售卖分配--2facb0f6bf.md": {
+    "labels": {
+      "频次模型": "_posts/algorithm/广告算法/CPM合约广告算法系统系列（六）：频次模型--e4b6d0fc5d.md"
+    }
+  },
+  "_posts/algorithm/数据科学与评估/数据分析如何从0变成1--91b180e3ac.md": {
+    "labels": {
+      "tensorflow模型训练到上线全流程": "_posts/algorithm/模型训练与推理/tensorflow模型训练到上线全流程--fc47b9f17c.md",
+      "推荐中台全流程接入文档": "_posts/algorithm/模型训练与推理/推荐中台全流程接入文档--a33cc67946.md",
+      "VENUS算法平台——TDW数据导入VENUS": "_posts/algorithm/模型训练与推理/VENUS算法平台——TDW数据导入VENUS--be6cbdcbc8.md"
+    }
+  },
+  "_posts/algorithm/图学习与知识图谱/基于图卷积神经网络的知识图谱实体对齐--89b6f6d7a9.md": {
+    "labels": {
+      "《一文精通知识图谱的实体对齐(Entity Alignment)》": "_posts/algorithm/图学习与知识图谱/一文精通知识图谱的实体对齐(Entity Alignment)--d437da1b48.md"
+    }
+  },
+  "_posts/algorithm/图学习与知识图谱/游戏知识图谱简介--04ba31a802.md": {
+    "labels": {
+      "详细的大家可以参考我们的另外一篇文章": "_posts/algorithm/图学习与知识图谱/知识图谱在内容推荐中的落地实践--c19db8f758.md"
+    }
+  },
+  "_posts/algorithm/图学习与知识图谱/知识图谱在内容推荐中的落地实践--c19db8f758.md": {
+    "labels": {
+      "知识图谱-“游谱": "_posts/algorithm/图学习与知识图谱/游戏知识图谱简介--04ba31a802.md"
+    }
+  },
+  "_posts/algorithm/图学习与知识图谱/游谱：基于多模态游戏图谱的用户获取--40b225a107.md": {
+    "labels": {
+      "游戏领域的多模态知识图谱-游谱": "_posts/algorithm/图学习与知识图谱/游戏知识图谱简介--04ba31a802.md"
+    }
+  },
+  "_posts/algorithm/模型训练与推理/云帆TTensorflow组件--打造满足业务需求具备技术优势的深度学习框架--19586e8959.md": {
+    "labels": {
+      "[3]": "_posts/algorithm/模型训练与推理/基于Tensorflow的Wide&Deep模型推理性能优化--dd0309b13f.md"
+    }
+  },
+  "_posts/algorithm/推荐与排序/在线学习算法篇(一)——样本延迟反馈--9ce97b8545.md": {
+    "labels": {
+      "在线学习系统篇(一)——业务接入": "_posts/algorithm/推荐与排序/在线学习系统篇(一)——业务接入--1ffb1a7c97.md"
+    }
+  },
+  "_posts/algorithm/推荐与排序/在线学习系统篇(一)——业务接入--1ffb1a7c97.md": {
+    "labels": {
+      "在线学习算法篇(一)——样本延迟反馈": "_posts/algorithm/推荐与排序/在线学习算法篇(一)——样本延迟反馈--9ce97b8545.md"
+    }
+  },
+  "_posts/algorithm/模型训练与推理/大规模稀疏模型在线推理服务 —— Gauss 在视频号的实践--5d3ab10e8d.md": {
+    "count": 7,
+    "slots": {
+      "0": "_posts/algorithm/模型训练与推理/云帆TTensorflow组件--打造满足业务需求具备技术优势的深度学习框架--19586e8959.md"
+    }
+  },
+  "_posts/algorithm/推荐与排序/异构混排场景调研总结--44bf9e33c5.md": {
+    "count": 3,
+    "slots": {
+      "0": "_posts/recommendation/召回排序与匹配/看一看推荐排序介绍--c207e8cbd0.md",
+      "1": "_posts/algorithm/强化学习与决策/深度强化学习在微信看一看推荐混排的应用--f5af5f2679.md"
+    }
+  },
+  "_posts/algorithm/特征工程/推荐系统中的Auto Embedding Size算法--20362d1a08.md": {
+    "count": 1,
+    "slots": {
+      "0": "_posts/algorithm/特征工程/推荐系统中的Auto Feature Interaction算法--d0338d2c78.md"
+    }
+  },
+  "_posts/algorithm/特征工程/推荐系统中的Auto Feature Interaction算法--d0338d2c78.md": {
+    "labels": {
+      "推荐系统中的Auto Embedding Size算法": "_posts/algorithm/特征工程/推荐系统中的Auto Embedding Size算法--20362d1a08.md"
+    }
+  },
+  "_posts/algorithm/推荐与排序/推荐系统中视频和广告混排设计以及RL的应用--6b1de807c9.md": {
+    "labels": {
+      "如何用低成本强化学习取得业务收益?": "_posts/algorithm/强化学习与决策/如何用低成本强化学习取得业务收益--e720b552cd.md"
+    }
+  },
+  "_posts/algorithm/推荐与排序/看一看内容召回介绍--70effc32c2.md": {
+    "labels": {
+      "看一看内容画像介绍": "_posts/algorithm-platform/多模态与内容理解/看一看内容理解介绍--b6f88b367d.md",
+      "看一看中基于内外注意力的多队列冷启动召回": "_posts/recommendation/跨域推荐与冷启动/【IJCAI'20】基于内外注意力的多领域冷启动召回【看一看】--0e78f7330d.md"
+    }
+  },
+  "_posts/algorithm/推荐与排序/新闻视频场景召回优化总结--bb80175e89.md": {
+    "count": 3,
+    "slots": {
+      "1": "_posts/algorithm/推荐与排序/召回篇(五）---微视内容冷启动推荐--c00577c91a.md"
+    }
+  },
+  "_posts/algorithm/多模态与自然语言处理/视频内容表示学习及在新闻视频推荐中的应用--6d34ab0da5.md": {
+    "count": 4,
+    "slots": {
+      "0": "_posts/algorithm/推荐与排序/多任务学习在视频个性化推荐中的应用--71d8fdb9ee.md"
+    }
+  },
+  "_posts/algorithm-platform/图学习与图计算/GNN算法框架及其应用概述--dc14f63be9.md": {
+    "labels": {
+      "《PlatoDeep：Plato团队开源新一代GNN图神经网络计算框架》": "_posts/algorithm-platform/图学习与图计算/PlatoDeep：Plato团队开源新一代GNN图神经网络计算框架--41e074bc6a.md",
+      "（点击互动率提升5%到10%不等）": "_posts/algorithm-platform/图学习与图计算/当图神经网络遇上社交推荐 - PlatoDeep在朋友圈广告中应用--44923a9013.md"
+    }
+  },
+  "_posts/algorithm-platform/图学习与图计算/Graph embedding在视频的实践--a628a66638.md": {
+    "count": 4,
+    "slots": {
+      "1": "_posts/algorithm-platform/特征工程与用户建模/基于全行为序列的用户建模在视频的实践--32262ac3db.md",
+      "3": "_posts/algorithm-platform/图学习与图计算/PlatoDeep：Plato团队开源新一代GNN图神经网络计算框架--41e074bc6a.md"
+    }
+  },
+  "_posts/algorithm-platform/特征工程与用户建模/user embedding技术1：用户行为序列建模Bert4UserEmbedding--f54430c806.md": {
+    "count": 3,
+    "slots": {
+      "0": "_posts/algorithm-platform/特征工程与用户建模/User embedding技术应用综述--1a07357db7.md"
+    }
+  },
+  "_posts/algorithm-platform/特征工程与用户建模/user embedding技术1：用户行为序列建模Bert4UserEmbedding--8a3d0de192.md": {
+    "count": 3,
+    "slots": {
+      "0": "_posts/algorithm-platform/特征工程与用户建模/User embedding技术应用综述--1a07357db7.md"
+    }
+  },
+  "_posts/algorithm-platform/特征工程与用户建模/user embedding技术2_ Bert 大规模预训练算法--bdc97ae9be.md": {
+    "count": 5,
+    "slots": {
+      "1": "_posts/algorithm-platform/特征工程与用户建模/user embedding技术1：用户行为序列建模Bert4UserEmbedding--f54430c806.md"
+    }
+  },
+  "_posts/algorithm-platform/图学习与图计算/user embedding技术3 – SocialTrans：BERT与GNN的结合--7b9c29f894.md": {
+    "count": 4,
+    "slots": {
+      "0": "_posts/algorithm-platform/特征工程与用户建模/user embedding技术1：用户行为序列建模Bert4UserEmbedding--f54430c806.md",
+      "1": "_posts/algorithm-platform/特征工程与用户建模/user embedding技术2_ Bert 大规模预训练算法--bdc97ae9be.md"
+    }
+  },
+  "_posts/algorithm-platform/图学习与图计算/user embedding技术4：Graph Auto-encoder在社交网络上的实践--d78392e820.md": {
+    "count": 5,
+    "slots": {
+      "1": "_posts/algorithm-platform/特征工程与用户建模/user embedding技术1：用户行为序列建模Bert4UserEmbedding--f54430c806.md",
+      "2": "_posts/algorithm-platform/特征工程与用户建模/user embedding技术2_ Bert 大规模预训练算法--bdc97ae9be.md",
+      "3": "_posts/algorithm-platform/图学习与图计算/user embedding技术3 – SocialTrans：BERT与GNN的结合--7b9c29f894.md"
+    }
+  },
+  "_posts/algorithm-platform/图学习与图计算/user embedding技术5：GraphSage在社交网络上的实践--35974250df.md": {
+    "count": 6,
+    "slots": {
+      "1": "_posts/algorithm-platform/特征工程与用户建模/user embedding技术1：用户行为序列建模Bert4UserEmbedding--f54430c806.md",
+      "2": "_posts/algorithm-platform/特征工程与用户建模/user embedding技术2_ Bert 大规模预训练算法--bdc97ae9be.md",
+      "3": "_posts/algorithm-platform/图学习与图计算/user embedding技术3 – SocialTrans：BERT与GNN的结合--7b9c29f894.md",
+      "4": "_posts/algorithm-platform/图学习与图计算/user embedding技术3 – SocialTrans：BERT与GNN的结合--7b9c29f894.md"
+    }
+  },
+  "_posts/algorithm-platform/多模态与内容理解/MMCN_ 基于多模态协同的视频分类网络--9d14f6bb1a.md": {
+    "labels": {
+      "Topbase知识图谱": "_posts/algorithm/图学习与知识图谱/万字详解：如何构建大规模知识图谱Topbase--751d68084b.md"
+    }
+  },
+  "_posts/algorithm-platform/图学习与图计算/【智能钛TI】图神经网络算法-GraphSAGE--a0ee3f6907.md": {
+    "labels": {
+      "点击查看详细内容": "_posts/algorithm-platform/图学习与图计算/【智能钛TI】 基于Spark on Angel的高性能图计算平台--fa7cf94e36.md"
+    }
+  },
+  "_posts/algorithm-platform/召回与向量检索/实时相似性计算方案(下) – 实现--0e77edfaf9.md": {
+    "count": 1,
+    "slots": {
+      "0": "_posts/algorithm-platform/召回与向量检索/实时相似性计算方案调研(上) – Faiss研究--db32ee3906.md"
+    }
+  },
+  "_posts/algorithm-platform/图学习与图计算/当图神经网络遇上社交推荐 - PlatoDeep在朋友圈广告中应用--44923a9013.md": {
+    "count": 8,
+    "slots": {
+      "3": "_posts/algorithm/图学习与知识图谱/基于图卷积神经网络的知识图谱实体对齐--89b6f6d7a9.md",
+      "4": "_posts/algorithm-platform/图学习与图计算/PlatoDeep：Plato团队开源新一代GNN图神经网络计算框架--41e074bc6a.md",
+      "7": "_posts/algorithm-platform/图学习与图计算/GNN算法框架及其应用概述--dc14f63be9.md"
+    }
+  },
+  "_posts/algorithm-platform/图学习与图计算/支付Graph Embedding研究与实践--2c57222ae0.md": {
+    "count": 4,
+    "slots": {
+      "1": "_posts/algorithm-platform/图学习与图计算/基于图神经网络框架Embedx2的图排序模型实践--6c343f1ffd.md"
+    }
+  },
+  "_posts/algorithm-platform/实验评估与指标/兴趣画像的效果评估方法梳理--a2b9d63be2.md": {
+    "count": 2,
+    "slots": {
+      "0": "_posts/algorithm-platform/实验评估与指标/推荐系统中的评价指标--HR,Recall,Rrecision,ROC,AUC,GAUC--53c33f3b3e.md"
+    }
+  },
+  "_posts/algorithm-platform/多模态与内容理解/看一看内容理解介绍--b6f88b367d.md": {
+    "labels": {
+      "看一看内容召回系统": "_posts/algorithm/推荐与排序/看一看内容召回介绍--70effc32c2.md"
+    }
+  },
+  "_posts/algorithm-platform/排序与预估模型/广告精排大模型算法近期实践--7cf252ff5e.md": {
+    "count": 4,
+    "slots": {
+      "2": "_posts/deep-learning/效果广告点击率预估近期实践：在线学习.md"
+    }
+  },
+  "_posts/algorithm-platform/特征工程与用户建模/超越 PeterRec！自研迁移学习推荐算法架构 UDARec--709d9439de.md": {
+    "labels": {
+      "用户画像中台建设探索之PeterRec": "_posts/algorithm-platform/特征工程与用户建模/用户画像中台建设探索之PeterRec--033bb64ac6.md"
+    }
+  },
+  "_posts/deep-learning/AI如何深化视频语义特征？探索多模态联合学习的五种方法.md": {
+    "labels": {
+      "小视频自动分类技术解析与实践，AI为你省人力提效果": "_posts/deep-learning/小视频自动分类技术解析与实践，AI为你省人力提效果.md"
+    }
+  },
+  "_posts/deep-learning/GNN 社交推荐在业务的应用.md": {
+    "labels": {
+      "PlatoGL on DKR": "_posts/deep-learning/PlatoGL on DKR_实时GNN推荐算法的落地实践.md"
+    }
+  },
+  "_posts/deep-learning/Label Smoothing和Mixup：两种提高图像分类准确率的方法.md": {
+    "count": 3,
+    "slots": {
+      "0": "_posts/algorithm-platform/多模态与内容理解/多模态短小视频分类模型--27edf2c710.md"
+    }
+  },
+  "_posts/deep-learning/基于多模态的内容算法模型综述.md": {
+    "count": 7,
+    "slots": {
+      "3": "_posts/algorithm/图学习与知识图谱/游戏领域多模态知识图谱的构建--b304db22d1.md"
+    }
+  },
+  "_posts/deep-learning/MBPN：基于多分支递进学习的大规模细粒度视频标签识别.md": {
+    "labels": {
+      "【博通技术干货】MMCN: 基于多模态协同的视频分类网络": "_posts/algorithm-platform/多模态与内容理解/MMCN_ 基于多模态协同的视频分类网络--9d14f6bb1a.md"
+    }
+  },
+  "_posts/deep-learning/文本标签提取技术实践与探索，相关论文入选顶会.md": {
+    "labels": {
+      "基于迁移学习与MRC深度语义匹配的概念标签提取系统": "_posts/algorithm-platform/多模态与内容理解/TMCL：基于迁移学习与MRC深度语义匹配的概念标签提取系统--1646c25eb5.md"
+    },
+    "count": 4,
+    "slots": {
+      "2": "_posts/algorithm-platform/多模态与内容理解/TMCL：基于迁移学习与MRC深度语义匹配的概念标签提取系统--1646c25eb5.md"
+    }
+  },
+  "_posts/deep-learning/文本标签提取技术实践与探索，相关论文入选顶会 (752cb953).md": {
+    "labels": {
+      "基于迁移学习与MRC深度语义匹配的概念标签提取系统": "_posts/algorithm-platform/多模态与内容理解/TMCL：基于迁移学习与MRC深度语义匹配的概念标签提取系统--1646c25eb5.md"
+    },
+    "count": 4,
+    "slots": {
+      "2": "_posts/algorithm-platform/多模态与内容理解/TMCL：基于迁移学习与MRC深度语义匹配的概念标签提取系统--1646c25eb5.md"
+    }
+  },
+  "_posts/deep-learning/基于异构网络表征的推荐算法.md": {
+    "labels": {
+      "KM文章：【游谱】游戏知识图谱简介": "_posts/algorithm/图学习与知识图谱/游戏知识图谱简介--04ba31a802.md"
+    }
+  },
+  "_posts/deep-learning/视频理解解决方案大汇总.md": {
+    "count": 236,
+    "slots": {
+      "8": "_posts/deep-learning/短视频分类进化：从LR到LSTM.md",
+      "9": "_posts/algorithm-platform/多模态与内容理解/多模态短小视频分类模型--27edf2c710.md",
+      "11": "_posts/deep-learning/视频二级分类算法.md",
+      "15": "_posts/deep-learning/短视频理解：让更懂你.md",
+      "17": "_posts/algorithm-platform/多模态与内容理解/SG-ZSVC_ 基于语义描述生成的零样本多模态视频分类--f6d11b269c.md",
+      "18": "_posts/deep-learning/视频tag标签挖掘：只有20字标题的视频怎么办？.md",
+      "20": "_posts/deep-learning/灵犀智能视频识别：智取相投，心有灵犀.md",
+      "23": "_posts/deep-learning/游戏说：多层次多标签分类.md",
+      "24": "_posts/deep-learning/视频打标签算法探讨.md",
+      "25": "_posts/deep-learning/MBPN：基于多分支递进学习的大规模细粒度视频标签识别.md",
+      "27": "_posts/deep-learning/图像多标签识别探索.md",
+      "30": "_posts/deep-learning/多模态视频标签识别技术.md",
+      "31": "_posts/deep-learning/基于多模态的内容算法模型综述.md",
+      "33": "_posts/algorithm-platform/多模态与内容理解/基于多模态的优质游戏视频挖掘模型--583d63e61a.md",
+      "34": "_posts/deep-learning/AI如何深化视频语义特征？探索多模态联合学习的五种方法.md",
+      "35": "_posts/deep-learning/小视频自动分类技术解析与实践，AI为你省人力提效果.md",
+      "37": "_posts/deep-learning/MMTL：Multimodal Topic Learning for Video Recommendation--多模态视频主题挖掘技术详解.md",
+      "38": "_posts/algorithm-platform/多模态与内容理解/MMCN_ 基于多模态协同的视频分类网络--9d14f6bb1a.md",
+      "39": "_posts/deep-learning/记一次用于视频多模态分析的深度网络的训练与推理优化.md",
+      "41": "_posts/deep-learning/多模态技术在视频排序的探索与实践.md",
+      "43": "_posts/algorithm-platform/多模态与内容理解/智媒体AI中台中的视听场景多模态分类识别--5216650819.md",
+      "75": "_posts/algorithm-platform/图学习与图计算/Graph embedding在视频的实践--a628a66638.md",
+      "78": "_posts/deep-learning/内平：多模态视频分类和视频embedding技术小结.md",
+      "96": "_posts/deep-learning/多模态视频 embedding 表示.md",
+      "97": "_posts/deep-learning/视频Embedding与视频Tagging算法技术研究.md",
+      "99": "_posts/algorithm-platform/特征工程与用户建模/Embedding特征分享--2ef59eeee3.md",
+      "100": "_posts/deep-learning/用户画像多模态学习应用初探(一).md",
+      "103": "_posts/algorithm/多模态与自然语言处理/基于Transformer的视频事件表示--cd665d3018.md",
+      "167": "_posts/recommender-system/推荐系统基础与架构/【原创】从零开始了解推荐系统全貌--eabdb6d5c2.md",
+      "168": "_posts/algorithm/推荐与排序/多任务学习在视频个性化推荐中的应用--71d8fdb9ee.md",
+      "171": "_posts/deep-learning/面向时长增长的视频推荐召回策略探索.md",
+      "172": "_posts/algorithm-platform/平台架构与系统设计/Wide&Deep在看点视频搜索一拖N推荐中的应用--4147b22637.md",
+      "173": "_posts/algorithm/推荐与排序/看一看内容召回介绍--70effc32c2.md",
+      "174": "_posts/recommendation/图学习与社交推荐/【ECML-PKDD'20】基于朋友在看的社交推荐【看一看】--b6e771e1a9.md",
+      "175": "_posts/recommendation/召回排序与匹配/【CIKM'20】视频推荐中的标签排序【看一看】--c1bbca8eb8.md",
+      "176": "_posts/recommendation/跨域推荐与冷启动/【IJCAI'20】基于内外注意力的多领域冷启动召回【看一看】--0e78f7330d.md",
+      "179": "_posts/algorithm/推荐与排序/多任务学习（Multitask Learning）在新闻视频推荐中的应用和精益优化--51f5315579.md",
+      "181": "_posts/algorithm-platform/召回与向量检索/Youtube DNN召回模型在长视频推荐的应用--20fb57cd63.md",
+      "183": "_posts/algorithm/图学习与知识图谱/召回篇(一)-Graph Embedding--df494312fd.md",
+      "184": "_posts/algorithm-platform/图学习与图计算/全民K歌Graph Embedding实践 (一)--72ab484d78.md",
+      "185": "_posts/recommender-system/召回与匹配/全民K歌多目标DSSM召回实践与改进--0f5549ab69.md",
+      "186": "_posts/deep-learning/Embedding联合团队OGB斩获佳绩之技术详解.md",
+      "187": "_posts/deep-learning/视频小视频特征优化总结 - 视频.md",
+      "188": "_posts/deep-learning/推荐系统中的embedding.md",
+      "189": "_posts/deep-learning/视频用户分群系统介绍.md",
+      "190": "_posts/deep-learning/视频用户性别年龄预测实践.md",
+      "197": "_posts/deep-learning/「博通」平台上线，懂内容，更懂你！.md",
+      "199": "_posts/algorithm-platform/多模态与内容理解/看一看内容理解介绍--b6f88b367d.md",
+      "200": "_posts/deep-learning/算法分享论坛华山论剑五期：视频内容理解技术在新闻的应用.md"
+    }
+  },
+  "_posts/deep-learning/内平：多模态视频分类和视频embedding技术小结.md": {
+    "count": 6,
+    "slots": {
+      "3": "_posts/algorithm-platform/多模态与内容理解/多模态短小视频分类模型--27edf2c710.md",
+      "4": "_posts/deep-learning/Label Smoothing和Mixup：两种提高图像分类准确率的方法.md"
+    }
+  },
+  "_posts/deep-learning/基于ModelZoo快速开发高效无量推荐模型.md": {
+    "labels": {
+      "联合训练和无量实践": "_posts/recommender-system/召回与匹配/推荐全链路----精排召回一致性与无量实践--70315433b0.md",
+      "Memory Netowrk": "_posts/algorithm/推荐与排序/基于Memory Network的推荐冷启动方案--53adeb131a.md",
+      "的推荐系统冷启动方案": "_posts/algorithm/推荐与排序/基于Memory Network的推荐冷启动方案--53adeb131a.md"
+    }
+  },
+  "_posts/deep-learning/大规模分布式机器学习框架无量技术分享系列2—框架设计与实现.md": {
+    "count": 1,
+    "slots": {
+      "0": "_posts/deep-learning/大规模分布式机器学习框架无量技术分享系列（0）——技术选型.md"
+    }
+  },
+  "_posts/deep-learning/大规模分布式机器学习框架无量技术分享系列3—算法实现.md": {
+    "labels": {
+      "大规模分布式机器学习框架无量技术分享系列（0）——技术选型": "_posts/deep-learning/大规模分布式机器学习框架无量技术分享系列（0）——技术选型.md",
+      "大规模分布式机器学习框架无量技术分享系列1—系统概述": "_posts/deep-learning/大规模分布式机器学习框架无量技术分享系列1—系统概述.md",
+      "大规模分布式机器学习框架无量技术分享系列2—框架设计与实现": "_posts/deep-learning/大规模分布式机器学习框架无量技术分享系列2—框架设计与实现.md"
+    }
+  },
+  "_posts/deep-learning/常见CTR平滑技术和推荐效果.md": {
+    "labels": {
+      "业务场景中": "_posts/deep-learning/聚类算法在推荐系统中的落地.md"
+    }
+  },
+  "_posts/deep-learning/当画像遇上GNN，更好地进行CF建模.md": {
+    "count": 3,
+    "slots": {
+      "1": "_posts/algorithm/图学习与知识图谱/图技术探索与应用（一）：语义多视角图对比学习方法与应用--4aa4428388.md"
+    }
+  },
+  "_posts/deep-learning/Embedding联合团队OGB斩获佳绩之技术详解.md": {
+    "labels": {
+      "上一篇文章": "_posts/algorithm/图学习与知识图谱/大规模Embedding之双向图算法在微信支付反欺诈的应用--ba14018e10.md"
+    }
+  },
+  "_posts/deep-learning/新用户graph embedding建模优化迭代之路.md": {
+    "count": 6,
+    "slots": {
+      "4": "_posts/algorithm/图学习与知识图谱/召回篇(一)-Graph Embedding--df494312fd.md",
+      "5": "_posts/algorithm/图学习与知识图谱/图技术探索与应用（一）：语义多视角图对比学习方法与应用--4aa4428388.md"
+    }
+  },
+  "_posts/deep-learning/视频二级分类算法.md": {
+    "count": 1,
+    "slots": {
+      "0": "_posts/deep-learning/内平：多模态视频分类和视频embedding技术小结.md"
+    }
+  },
+  "_posts/deep-learning/浅谈数据挖掘中常用特征工程方法.md": {
+    "count": 1,
+    "slots": {
+      "0": "_posts/algorithm-platform/排序与预估模型/CTR预估中GBDT与LR融合方案--f4f2ec6db6.md"
+    }
+  },
+  "_posts/deep-learning/聚类算法在推荐系统中的落地.md": {
+    "labels": {
+      "《推荐系统落地 101：召回怎么做？》": "_posts/deep-learning/推荐系统落地 101：召回怎么做？.md"
+    },
+    "count": 1,
+    "slots": {
+      "0": "_posts/deep-learning/推荐系统落地 101：召回怎么做？.md"
+    }
+  },
+  "_posts/deep-learning/广告精排大模型平台-模型发布.md": {
+    "labels": {
+      "精排大模型平台-需求与挑战": "_posts/deep-learning/广告精排大模型平台-需求与挑战.md"
+    },
+    "count": 1,
+    "slots": {
+      "0": "_posts/algorithm-platform/排序与预估模型/快速模型更新及其在精准推荐中的应用--a4e0285863.md"
+    }
+  },
+  "_posts/deep-learning/广告精排大模型平台-需求与挑战.md": {
+    "count": 6,
+    "slots": {
+      "0": "_posts/algorithm-platform/排序与预估模型/广告精排大模型算法近期实践--7cf252ff5e.md",
+      "5": "_posts/algorithm-platform/排序与预估模型/快速模型更新及其在精准推荐中的应用--a4e0285863.md"
+    }
+  },
+  "_posts/recommendation/训练平台与实时工程/DeepFM模型的分布式训练与调优--cca4dcf898.md": {
+    "labels": {
+      "Tesla上基于TF的深度模型训练与性能优化": "_posts/algorithm/模型训练与推理/Tesla上基于TF的深度模型训练与性能优化--23d16a8f1c.md"
+    }
+  },
+  "_posts/recommendation/图学习与社交推荐/GNN社交推荐在微信业务的应用--3312fd6f35.md": {
+    "labels": {
+      "PlatoGL on DKR": "_posts/deep-learning/PlatoGL on DKR_实时GNN推荐算法的落地实践.md"
+    }
+  },
+  "_posts/recommendation/召回排序与匹配/异构混排业务场景调研总结--e85551ecea.md": {
+    "count": 3,
+    "slots": {
+      "0": "_posts/recommendation/召回排序与匹配/看一看推荐排序介绍--c207e8cbd0.md",
+      "1": "_posts/algorithm/强化学习与决策/深度强化学习在微信看一看推荐混排的应用--f5af5f2679.md"
+    }
+  },
+  "_posts/recommendation/推荐算法基础/【算法模型】常用推荐算法原理总结--b442542e7a.md": {
+    "labels": {
+      "推荐系统学习总结": "_posts/recommender-system/推荐系统基础与架构/推荐系统学习总结--4fe9dfd129.md",
+      "从零开始了解推荐系统全貌": "_posts/recommender-system/推荐系统基础与架构/【原创】从零开始了解推荐系统全貌--eabdb6d5c2.md"
+    }
+  },
+  "_posts/recommendation/召回排序与匹配/新闻视频场景召回优化总结--bb80175e89.md": {
+    "count": 3,
+    "slots": {
+      "1": "_posts/algorithm/推荐与排序/召回篇(五）---微视内容冷启动推荐--c00577c91a.md"
+    }
+  },
+  "_posts/recommendation/多模态与用户画像/视频内容表示学习及在新闻视频推荐中的应用--6d34ab0da5.md": {
+    "count": 4,
+    "slots": {
+      "0": "_posts/algorithm/推荐与排序/多任务学习在视频个性化推荐中的应用--71d8fdb9ee.md"
+    }
+  },
+  "_posts/recommender-system/系统架构与工程实践/【自研上云】云原生背景下的运维价值思考与实践(上)--e807385f3f.md": {
+    "labels": {
+      "【自研上云】云原生背景运维转型之SRE实践(下)": "_posts/recommender-system/系统架构与工程实践/【自研上云】云原生背景运维转型之SRE实践(下)--517e0d2202.md"
+    }
+  },
+  "_posts/recommender-system/系统架构与工程实践/【自研上云】云原生背景运维转型之SRE实践(下)--517e0d2202.md": {
+    "labels": {
+      "《云原生背景下的运维价值思考与实践(上)》": "_posts/recommender-system/系统架构与工程实践/【自研上云】云原生背景下的运维价值思考与实践(上)--e807385f3f.md"
+    }
+  },
+  "_posts/recommender-system/召回与匹配/全民K歌多目标DSSM召回实践与改进--0f5549ab69.md": {
+    "labels": {
+      "《全民K歌MIND多兴趣召回实践与改进》": "_posts/recommender-system/召回与匹配/全民K歌MIND多兴趣召回实践与改进--f812301e4d.md"
+    }
+  },
+  "_posts/recommender-system/知识图谱与图学习/新闻生态算法图模型系列（二）— 实践篇--3f2f612306.md": {
+    "count": 3,
+    "slots": {
+      "0": "_posts/recommender-system/知识图谱与图学习/新闻生态算法图模型系列（一）— 基础篇--649b90e0ff.md"
+    }
+  },
+  "_posts/es/Elasticsearch 中 translog 分析.md": {
+    "images": {
+      "ba3ec37870a1be08": "images/restored/af958dc91c281ab51ba0.png",
+      "a2d2215dc4d9c362": "images/restored/200ad5fa46eb96b7eca6.png",
+      "f199a78734da185f": "images/restored/a223f5a7b588e80dec3b.png",
+      "19b37e86b68a2afa": "images/restored/a87b3b62ac7ab129568a.png",
+      "82a23bb0fa97f54d": "images/restored/b7f0ea9fc90873de54c8.png",
+      "31650ad3670f564c": "images/restored/5f86e01f7ec845e42fc3.png",
+      "814b79bc451bcf25": "images/restored/a66f2bfb2c2248b2c8a8.png",
+      "14158bf718e2d15c": "images/restored/de73785aa39221d2a8f7.png",
+      "744fa9099e8cb857": "images/restored/cf67a70c0485e6dccd14.png",
+      "e67de1606d279b44": "images/restored/10d5a70981fee8db27cc.png",
+      "c0bd990d0e516e9e": "images/restored/6025ca7ad9d29659b157.png",
+      "8acc5a105f15920c": "images/restored/59f95ce9a0168ea633af.png",
+      "eb8ed69b92f6e50a": "images/restored/7ec0b857550c1676e6a3.png",
+      "e461675fd3cbf62c": "images/restored/250b731e0c09a9d62660.png",
+      "7b32a6dea9039066": "images/restored/a57b862ba48143736fc7.png",
+      "76c48d7753da4032": "images/restored/21afb2e52dab4eadef5b.png",
+      "dcf8f2820ecc2dff": "images/restored/6a2d2f68aad22f15d0e0.png",
+      "f9dcfabd210c0359": "images/restored/90178a6df44df81439eb.png",
+      "042813d340021f21": "images/restored/200c2451c94e678c7039.png",
+      "6d691ca2e15e2e64": "images/restored/94f9ce17d3e1373596f0.png",
+      "923339cdf8a181f1": "images/restored/c1630d669718583cf819.png"
+    }
+  },
+  "_posts/linux/云原生多模型NoSQL内幕之协同扩展.md": {
+    "labels": {
+      "第三期：云原生多模型NoSQL之稳如磐石": "_posts/linux/云原生多模型NoSQL内幕之稳如磐石.md",
+      "第四期：云原生多模型NoSQL内幕之无限伸缩": "_posts/linux/云原生多模型NoSQL内幕之无限伸缩.md"
+    }
+  },
+  "_posts/linux/云原生多模型NoSQL内幕之无限伸缩.md": {
+    "labels": {
+      "第二期：云原生多模型NoSQL内幕之协同扩展": "_posts/linux/云原生多模型NoSQL内幕之协同扩展.md",
+      "第三期：云原生多模型NoSQL内幕之稳如磐石": "_posts/linux/云原生多模型NoSQL内幕之稳如磐石.md"
+    }
+  },
+  "_posts/linux/云原生多模型NoSQL内幕之极致性能.md": {
+    "labels": {
+      "第二期：云原生多模型NoSQL内幕之协同扩展": "_posts/linux/云原生多模型NoSQL内幕之协同扩展.md",
+      "第三期：云原生多模型NoSQL内幕之稳如磐石": "_posts/linux/云原生多模型NoSQL内幕之稳如磐石.md",
+      "第四期：云原生多模型NoSQL内幕之无限延伸": "_posts/linux/云原生多模型NoSQL内幕之无限伸缩.md"
+    }
+  },
+  "_posts/linux/云原生多模型NoSQL内幕之稳如磐石.md": {
+    "labels": {
+      "第二期：云原生多模型NoSQL内幕之协同扩展": "_posts/linux/云原生多模型NoSQL内幕之协同扩展.md",
+      "第四期：云原生多模型NoSQL内幕之无限伸缩": "_posts/linux/云原生多模型NoSQL内幕之无限伸缩.md"
+    }
+  }
+}

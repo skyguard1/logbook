@@ -1,0 +1,211 @@
+// Reading surface. Keep tables, imported diagrams and code inside their column.
+.article-detail
+  .article-header
+    border-bottom: 1px solid color-border
+    padding-bottom: 20px
+  .article-entry
+    margin: 22px 0
+    font-size: 16px
+    line-height: 1.9
+    color: #31465b
+    p, ul, ol, table
+      line-height: inherit
+      margin-top: 1em
+      margin-bottom: 1em
+    p, span, div
+      max-width: 100%
+      box-sizing: border-box
+    h1, h2, h3, h4, h5, h6
+      color: color-default
+      scroll-margin-top: 24px
+      margin: 1.6em 0 .6em
+    h1, h2
+      font-size: 1.4em
+    h3
+      font-size: 1.2em
+    a:not([data-fancybox])
+      text-decoration: underline
+      text-underline-offset: .2em
+      text-decoration-color: #97c7c0
+      &:hover
+        text-decoration-color: currentColor
+    img, svg, iframe
+      max-width: 100%
+    img
+      margin: 12px auto
+      border-radius: 6px
+    pre, figure.highlight
+      box-sizing: border-box
+      margin: 18px 0
+      padding: 16px
+      background: #12253c
+      color: #e4edf8
+      border: 0
+      border-radius: 10px
+      font-size: 14px
+      line-height: 1.7
+      overflow-x: auto
+    .highlight
+      pre, table
+        margin: 0
+        padding: 0
+        background: transparent
+    td, th
+      padding: 8px 14px
+    th
+      background: color-background
+    blockquote, .source-note, dir.toc
+      margin: 18px 0
+      padding: 14px 18px
+      font: inherit
+      font-size: .93em
+      text-align: left
+      border-left: 3px solid #40aa99
+      border-radius: 0 10px 10px 0
+      background: #eff9f7
+      p
+        margin: 0
+    .source-note
+      color: color-grey
+      font-size: 14px
+      background: color-background
+      border-color: color-border
+    dir.toc
+      list-style: none
+      .level-3
+        margin-left: 1em
+      .level-4, .level-5
+        margin-left: 2em
+  .article-footer
+    margin: 0
+    padding: 14px 0 0
+    color: color-link
+  .article-nav-caption
+    color: color-link
+  .article-nav-title
+    overflow-wrap: anywhere
+    font-size: 14px
+
+// A compact, browsable directory alongside the reading column.
+#sidebar
+  scroll-margin-top: 18px
+  @media (max-width: 759px)
+    margin-top: 24px
+  .widget-wrap
+    padding: 20px
+    margin: 0 0 18px
+    border: 1px solid color-border
+    background: white
+    border-radius: 14px
+  .widget-title
+    color: color-default
+    font-size: 17px
+    letter-spacing: normal
+    margin: 0 0 12px
+    line-height: 1.4
+    padding-bottom: 12px
+    border-bottom: 1px solid color-border
+    &:before
+      content: ''
+      display: inline-block
+      width: 4px
+      height: .95em
+      vertical-align: -.08em
+      margin-right: 9px
+      background: #16a18d
+      border-radius: 4px
+  .widget
+    padding: 0
+    background: transparent
+    border: none
+    box-shadow: none
+    font-size: 14px
+    li
+      position: relative
+      list-style: none
+    a
+      color: color-sidebar-text
+      display: inline-block
+      padding: 7px 0
+      line-height: 1.6
+      overflow-wrap: anywhere
+      &:hover
+        color: color-link
+    .category-list-child
+      margin: 0 0 8px 5px
+      padding-left: 14px
+      border-left: 1px solid color-border
+      font-size: 13px
+    .category-list-link
+      max-width: calc(100% - 38px)
+    .category-toggle
+      position: absolute
+      top: 0
+      right: -6px
+      width: 36px
+      height: 36px
+      border-radius: 8px
+      &:hover
+        background: #e6f6f2
+      &:after
+        content: ''
+        display: inline-block
+        width: 7px
+        height: 7px
+        border-bottom: 2px solid currentColor
+        border-right: 2px solid currentColor
+        transform: rotate(45deg) translate(-2px,-2px)
+      &[aria-expanded='true']:after
+        transform: rotate(225deg)
+
+.archives-wrap
+  margin: 0 0 20px
+  .archive-year
+    color: color-link
+    letter-spacing: 1px
+    font-size: 16px
+  .archives
+    column-count: 1
+    border: 1px solid color-border
+    border-radius: 14px
+    background: white
+    padding: 0 20px
+  .archive-article + .archive-article
+    border-top: 1px solid color-border
+  .archive-article-inner
+    box-shadow: none
+    border: none
+    margin: 0
+    padding: 17px 0
+  .archive-article-header
+    display: flex
+    gap: 16px
+    align-items: baseline
+    overflow-wrap: anywhere
+    @media mq-mobile
+      display: block
+  .archive-article-date
+    flex: 0 0 70px
+
+#page-nav
+  display: flex
+  align-items: center
+  justify-content: center
+  flex-wrap: wrap
+  border-radius: 12px
+  box-shadow: none
+  a, span
+    height: auto
+    padding: 14px 11px
+  a:hover, .current
+    background: color-link
+    color: white
+  @media (max-width: 960px)
+    .page-number, .space
+      display: none
+    .current
+      display: inline-block
+
+#footer
+  padding: 24px 0
+  text-align: center

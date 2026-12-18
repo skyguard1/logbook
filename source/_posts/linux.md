@@ -1,11 +1,14 @@
 ---
-title: linux
+title: Linux 异步 I/O：从 AIO 到 io_uring 的设计与实现
 date: 2024-10-21 11:04:45
-tags:
+categories: [linux]
+description: 从同步读写和原生 AIO 的局限出发，结合 Linux 5.10 内核源码，梳理 io_uring 如何通过共享环形队列提交请求、接收完成事件，减少系统调用开销。
 ---
-# linux 原理
-引言
-存储场景中，我们对性能的要求非常高。在存储引擎底层的IO技术选型时，可能会有如下讨论关于IO的讨论。
+> {% post_link linux/《操作系统与存储：解析Linux内核全新异步IO引擎——io_uring设计与实现》 查看带架构图和流程图的版本 %}
+
+## 引言
+
+为存储引擎选择底层 I/O 接口时，一个常见问题是：Linux 的异步文件读写真的不会阻塞吗？
 
 A consideration of linux native aio/POSIX aio in a conversation:
 http://davmac.org/davpage/linux/async-io.html
@@ -2076,9 +2079,10 @@ IO提交和收割可以offload给Kernel，不需要经过系统调用。
 
 目前主要应用在存储的场景中，这是一个不仅需要高性能，也需要稳定的场景，而一般来说，新事物并不具备“稳定”的属性。但是io_uring同样也是稳定的，因为虽然io_uring使用到了若干新概念，但是这些新的东西已经有了实践的检验，如eventfd通知机制，SIGIO信号机制，与AIO基本相似。它是一个质变的新事物。
 
-就我们腾讯而言，内核使用tlinux
-tlinux3基于4.14.99主线（https://git.code.oa.com/tlinux/tkernel3/commit/46970e58e0a8b9437ec7c03d2a5e4e2133292311）
-tlinux4基于5.4.23主线（https://git.code.oa.com/tlinux/tkernel4/commit/d3f96c44661da3b13b03b347682d71207b14c9d9）
+以两个内核版本为例：
+
+- tlinux3 基于 4.14.99 主线。
+- tlinux4 基于 5.4.23 主线。
 
 所以，tlinux3可以用native aio，tlinux4之后已经可以用native io_uring。
 
