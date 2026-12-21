@@ -34,8 +34,15 @@
     img
       margin: 12px auto
       border-radius: 6px
+    :not(pre) > code
+      padding: .1em .32em
+      border-radius: 4px
+      font-size: .9em
+      text-shadow: none
+      overflow-wrap: anywhere
     pre, figure.highlight
       box-sizing: border-box
+      max-width: 100%
       margin: 18px 0
       padding: 16px
       background: #12253c
@@ -45,11 +52,35 @@
       font-size: 14px
       line-height: 1.7
       overflow-x: auto
-    .highlight
+      @media mq-mobile
+        padding: 12px
+        font-size: 13px
+    pre
+      white-space: pre
+      word-break: normal
+      overflow-wrap: normal
+      tab-size: 4
+      text-align: left
+      code
+        font: inherit
+        white-space: inherit
+    // Scroll the whole highlighted block, not the table and both pre columns.
+    figure.highlight
       pre, table
         margin: 0
         padding: 0
         background: transparent
+        overflow: visible
+        font-size: inherit
+        line-height: inherit
+      table
+        display: table
+      td
+        padding: 0
+        vertical-align: top
+      .gutter pre
+        color: #91a9c3
+        padding-right: 1em
     td, th
       padding: 8px 14px
     th

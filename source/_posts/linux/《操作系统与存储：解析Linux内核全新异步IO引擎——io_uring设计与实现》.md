@@ -905,8 +905,8 @@ static long io_uring_setup(u32 entries, struct io_uring_params __user *params)
 <li>其余的是一些错误检查、权限检查、资源配额检查等检查逻辑。</li>
 </ul>
 
-<pre><code>static int io_uring_create(unsigned entriesstatic int io_uring_create(unsigned entries, struct io_uring_params *p,
-			   struct io_uring_params __user *params)
+<pre><code>static int io_uring_create(unsigned entries, struct io_uring_params *p,
+                           struct io_uring_params __user *params)
 {
 	struct user_struct *user = NULL;
 	struct io_ring_ctx *ctx;

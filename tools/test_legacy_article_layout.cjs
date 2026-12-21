@@ -4,14 +4,48 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
 const { JSDOM } = require('jsdom');
-let filter;
+const { cleanArticle } = require('../lib/article-links.cjs');
+const filters = {};
 vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../scripts/legacy-article-layout.js'), 'utf8'), {
   require,
-  hexo: { extend: { filter: { register(name, fn) {
-    assert.equal(name, 'after_post_render');
-    filter = fn;
+  hexo: { extend: { filter: { register(name, fn, priority) {
+    if (name === 'before_post_render') assert.ok(priority < 10, 'run before Hexo fence highlighting');
+    filters[name] = fn;
   } } } }
 });
+const { before_post_render: before, after_post_render: filter } = filters;
+
+const source = '_posts/es/example.md';
+const json = '<pre><code>```\n{ "key": "{{value}}" }\n```\n</code></pre>';
+const java = '<pre><code>void start() {\n\n    Map&lt;K, V&gt; items;\n\tread(&amp;items);\n}</code></pre>';
+const post = before({ source, content: json + '<p>说明</p>' + json + java });
+assert.equal(post.engine, 'html');
+assert.doesNotMatch(post.content, /```|\{\{/);
+const doc = new JSDOM(filter(post).content).window.document;
+assert.deepEqual([...doc.querySelectorAll('pre > code')].map(el => el.textContent), [
+  '{ "key": "{{value}}" }', '{ "key": "{{value}}" }', 'void start() {\n\n    Map<K, V> items;\n\tread(&items);\n}'
+]);
+assert.equal(doc.querySelector('p').textContent, '说明');
+for (const data of [
+  { source, content: '# Markdown\n\n' + java },
+  { source, content: java + '\n```python\nprint(42)\n```' },
+  { source, content: '{% raw %}' + java + '{% endraw %}' },
+  { source: '_posts/other.md', content: java }
+]) assert.deepEqual(before({ ...data }), data);
+
+const legacy = `<div class="syntaxhighlighter cpp"><table><tr><td class="gutter">123</td>
+  <td class="code"><div class="line"><code>if</code> <code>(a &lt; b)</code></div>
+  <div class="line">&nbsp;</div><div class="line">&nbsp;&nbsp;return &amp;x;</div></td></tr></table></div>
+  <pre></pre><pre>\u200b</pre><pre>&nbsp;print('a&nbsp;b')</pre><p><code>inline</code></p>
+  <figure class="highlight"><pre><span class="line">x</span><br></pre></figure>`;
+const cleaned = cleanArticle(legacy).content;
+const body = new JSDOM(cleaned).window.document;
+assert.deepEqual([...body.querySelectorAll('pre')].map(el => el.textContent), [
+  'if (a < b)\n\n  return &x;', " print('a\u00a0b')", 'x'
+]);
+assert.equal(body.querySelector('p code').textContent, 'inline');
+assert.ok(body.querySelector('figure.highlight pre .line + br'));
+assert.equal(cleanArticle(cleaned).content, cleaned);
 
 for (const content of [
   '<p>text<img src="/logbook/images/a.png" alt="Test diagram"></p></div>',

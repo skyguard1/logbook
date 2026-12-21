@@ -173,7 +173,7 @@ $ echo 5 &gt; /proc/sys/net/ipv4/tcp_keepalive_probes
 <p>当节点心跳超时(ConditionUnknown)之后，node controller会给该node添加如下taints：</p>
 
 <pre><code>spec:
-  ...
+  # ...
   taints:
   - effect: NoSchedule
     key: node.kubernetes.io/unreachable
@@ -329,30 +329,30 @@ I0811 04:07:25.148266       1 event.go:209] Event(v1.ObjectReference{Kind:"Pod",
 <pre><code>apiVersion: apps/v1
 kind: Deployment
 metadata:
-name: web-server
+  name: web-server
 spec:
-selector:
-  matchLabels:
-    app: web-store
-replicas: 3
-template:
-  metadata:
-    labels:
+  selector:
+    matchLabels:
       app: web-store
-  spec:
-    affinity:
-      podAntiAffinity:
-        requiredDuringSchedulingIgnoredDuringExecution:
-        - labelSelector:
-            matchExpressions:
-            - key: app
-              operator: In
-              values:
-              - web-store
-          topologyKey: "kubernetes.io/hostname"
-    containers:
-    - name: web-app
-      image: nginx:1.16-alpine
+  replicas: 3
+  template:
+    metadata:
+      labels:
+        app: web-store
+    spec:
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchExpressions:
+                  - key: app
+                    operator: In
+                    values:
+                      - web-store
+              topologyKey: "kubernetes.io/hostname"
+      containers:
+        - name: web-app
+          image: nginx:1.16-alpine
 </code></pre>
 
 <p>如果其中一个pod所在母机宕机了，则在endpoint controller踢掉该pod backend后，服务访问正常</p>

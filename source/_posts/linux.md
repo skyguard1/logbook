@@ -41,47 +41,51 @@ read系统调用从文件描述符所指代的打开文件中读取数据。
 
 read简单介绍：
 
+```text
 NAME
-read - read from a file descriptor
+    read - read from a file descriptor
 SYNOPSIS
-#include <unistd.h>
+    #include <unistd.h>
 
     ssize_t read(int fd, void *buf, size_t count);
 DESCRIPTION
-read() attempts to read up to count bytes from file descriptor fd
-into the buffer starting at buf.
+    read() attempts to read up to count bytes from file descriptor fd
+    into the buffer starting at buf.
 
     On files that support seeking, the read operation commences at the
     file offset, and the file offset is incremented by the number of
     bytes read.  If the file offset is at or past the end of file, no
     bytes are read, and read() returns zero.
-    
+
     If count is zero, read() may detect the errors described below.  In
     the absence of any errors, or if read() does not check for errors, a
     read() with a count of 0 returns zero and has no other effects.
-    
+
     According to POSIX.1, if count is greater than SSIZE_MAX, the result
     is implementation-defined; see NOTES for the upper limit on Linux.
+```
+
 write系统调用将数据写入一个已打开的文件中。
 
 write简单介绍：
 
+```text
 NAME
-write - write to a file descriptor
+    write - write to a file descriptor
 SYNOPSIS
-#include <unistd.h>
+    #include <unistd.h>
 
     ssize_t write(int fd, const void *buf, size_t count);
 DESCRIPTION
-write() writes up to count bytes from the buffer starting at buf to
-the file referred to by the file descriptor fd.
+    write() writes up to count bytes from the buffer starting at buf to
+    the file referred to by the file descriptor fd.
 
     The number of bytes written may be less than count if, for example,
     there is insufficient space on the underlying physical medium, or the
     RLIMIT_FSIZE resource limit is encountered (see setrlimit(2)), or the
     call was interrupted by a signal handler after having written less
     than count bytes.  (See also pipe(7).)
-    
+
     For a seekable file (i.e., one to which lseek(2) may be applied, for
     example, a regular file) writing takes place at the file offset, and
     the file offset is incremented by the number of bytes actually
@@ -89,45 +93,53 @@ the file referred to by the file descriptor fd.
     first set to the end of the file before writing.  The adjustment of
     the file offset and the write operation are performed as an atomic
     step.
-    
+
     POSIX requires that a read(2) that can be proved to occur after a
     write() has returned will return the new data.  Note that not all
     filesystems are POSIX conforming.
-    
+
     According to POSIX.1, if count is greater than SSIZE_MAX, the result
     is implementation-defined; see NOTES for the upper limit on Linux.
+```
+
 在文件特定偏移处的IO：pread，pwrite
 在多线程环境下，为了保证线程安全，需要保证下列操作的原子性。
 
-    off_t orig;
-    orig = lseek(fd, 0, SEEK_CUR); // Save current offset
-    lseek(fd, offset, SEEK_SET);
-    s = read(fd, buf, len);
-    lseek(fd, orig, SEEK_SET); // Restore original file offset
+```c
+off_t orig;
+orig = lseek(fd, 0, SEEK_CUR); // Save current offset
+lseek(fd, offset, SEEK_SET);
+s = read(fd, buf, len);
+lseek(fd, orig, SEEK_SET); // Restore original file offset
+```
+
 让使用者来保证原子性较繁，从接口上就有保证是一个好的选择，后来出现的pread实现了这一点。
 
 与read, write类似，pread, pwrite调用时可以指定位置进行文件IO操作，而非始于文件的当前偏移处，且他们不会改变文件的当前偏移量。这种方式，减少了编码，并提高了代码的健壮性。
 
+```text
 NAME
-pread,  pwrite  -  read from or write to a file descriptor at a given
-offset
+       pread,  pwrite  -  read from or write to a file descriptor at a given
+       offset
 SYNOPSIS
-#include <unistd.h>
+       #include <unistd.h>
 
        ssize_t pread(int fd, void *buf, size_t count, off_t offset);
 
        ssize_t pwrite(int fd, const void *buf, size_t count, off_t offset);
 
 DESCRIPTION
-pread() reads up to count bytes from file descriptor fd at offset
-offset (from the start of the file) into the buffer starting at buf.
-The file offset is not changed.
+       pread() reads up to count bytes from file descriptor fd at offset
+       offset (from the start of the file) into the buffer starting at buf.
+       The file offset is not changed.
 
        pwrite() writes up to count bytes from the buffer starting at buf to
        the file descriptor fd at offset offset.  The file offset is not
        changed.
 
        The file referenced by fd must be capable of seeking.
+```
+
 当然，往read，write接口参数的标志位集合中加入新标志，用以表征新逻辑，可能达到相同的效果，但是这可能不够优雅——如果某个参数有多种可能的值，而函数内又以条件表达式检查这些参数值，并根据不同参数值做出不同的行为，那么以明确函数取代参数（Replace Parameter with Explicit Methods）也是一种合适的重构手法。
 
 如果需要反复执行lseek，并伴之以文件IO，那么pread和pwrite系统调用在某些情况下是具有性能优势的。这是因为执行单个pread或pwrite系统调用的成本要低于执行lseek和read/write两个系统调用（当然，相对地，执行实际IO的开销通常要远大于执行系统调用，系统调用的性能优势作用有限）。历史上，一些数据库，通过使用kernel的这一新接口，获得了不菲的收益。如PostgreSQL：[PATCH] Using pread instead of lseek (with analysis)
@@ -146,10 +158,13 @@ The file offset is not changed.
 
 这种基于向量的，分散输入和集中输出的系统调用并非只对单个缓冲区进行读写操作，而是一次即可传输多个缓冲区的数据，免除了多次系统调用的开销。数组iov定义了一组用来传输数据的缓冲区。整形数iovcnt则指定了iov的成员个数。iov中的每个成员都是如下形式的数据结构。
 
+```c
 struct iovec {
-void  *iov_base;    /* Starting address */
-size_t iov_len;     /* Number of bytes to transfer */
+   void  *iov_base;    /* Starting address */
+   size_t iov_len;     /* Number of bytes to transfer */
 };
+```
+
 功能交集：preadv，pwritev
 上述两种功能都是一种进步，不过似乎没有合二为一。那么是否能进两步呢？
 
@@ -160,33 +175,34 @@ size_t iov_len;     /* Number of bytes to transfer */
 带标志位集合的IO：preadv2，pwritev2
 后来还出现了变种函数preadv2和pwritev2，相比较preadv，pwritev，v2版本还能设置本次IO的标志，比如RWF_DSYNC、RWF_HIPRI、RWF_SYNC、RWF_NOWAIT、RWF_APPEND。
 
+```text
 NAME
-readv,  writev,  preadv,  pwritev,  preadv2, pwritev2 - read or write
-data into multiple buffers
+    readv,  writev,  preadv,  pwritev,  preadv2, pwritev2 - read or write
+       data into multiple buffers
 
 SYNOPSIS
-#include <sys/uio.h>
+    #include <sys/uio.h>
 
-ssize_t readv(int fd, const struct iovec *iov, int iovcnt);
+   ssize_t readv(int fd, const struct iovec *iov, int iovcnt);
 
-ssize_t writev(int fd, const struct iovec *iov, int iovcnt);
+   ssize_t writev(int fd, const struct iovec *iov, int iovcnt);
 
-ssize_t preadv(int fd, const struct iovec *iov, int iovcnt,
-off_t offset);
+   ssize_t preadv(int fd, const struct iovec *iov, int iovcnt,
+                  off_t offset);
 
-ssize_t pwritev(int fd, const struct iovec *iov, int iovcnt,
-off_t offset);
+   ssize_t pwritev(int fd, const struct iovec *iov, int iovcnt,
+                   off_t offset);
 
-ssize_t preadv2(int fd, const struct iovec *iov, int iovcnt,
-off_t offset, int flags);
+   ssize_t preadv2(int fd, const struct iovec *iov, int iovcnt,
+                   off_t offset, int flags);
 
-ssize_t pwritev2(int fd, const struct iovec *iov, int iovcnt,
-off_t offset, int flags);
+   ssize_t pwritev2(int fd, const struct iovec *iov, int iovcnt,
+                    off_t offset, int flags);
 
 DESCRIPTION
-The readv() system call reads iovcnt buffers from the file associated
-with the file descriptor fd into the buffers described by iov
-("scatter input").
+   The readv() system call reads iovcnt buffers from the file associated
+       with the file descriptor fd into the buffers described by iov
+       ("scatter input").
 
        The writev() system call writes iovcnt buffers of data described by
        iov to the file associated with the file descriptor fd ("gather
@@ -220,11 +236,11 @@ with the file descriptor fd into the buffers described by iov
        tions performed in other threads or processes that have file descrip‐
        tors referring to the same open file description (see open(2)).
 
-preadv() and pwritev()
-The preadv() system call combines the functionality of readv() and
-pread(2).  It performs the same task as readv(), but adds a fourth
-argument, offset, which specifies the file offset at which the input
-operation is to be performed.
+   preadv() and pwritev()
+       The preadv() system call combines the functionality of readv() and
+       pread(2).  It performs the same task as readv(), but adds a fourth
+       argument, offset, which specifies the file offset at which the input
+       operation is to be performed.
 
        The pwritev() system call combines the functionality of writev() and
        pwrite(2).  It performs the same task as writev(), but adds a fourth
@@ -234,10 +250,10 @@ operation is to be performed.
        The file offset is not changed by these system calls.  The file re‐
        ferred to by fd must be capable of seeking.
 
-preadv2() and pwritev2()
-These system calls are similar to preadv() and pwritev() calls, but
-add a fifth argument, flags, which modifies the behavior on a per-
-call basis.
+   preadv2() and pwritev2()
+       These system calls are similar to preadv() and pwritev() calls, but
+       add a fifth argument, flags, which modifies the behavior on a per-
+       call basis.
 
        Unlike preadv() and pwritev(), if the offset argument is -1, then the
        current file offset is used and updated.
@@ -278,6 +294,8 @@ call basis.
               The offset argument does not affect the write operation; the
               data is always appended to the end of the file.  However, if
               the offset argument is -1, the current file offset is updated.
+```
+
 同步IO接口的缺陷
 这类接口，尽管形式多种多样，但它们都有一个共同的特征，就是同步，即在读写IO时，系统调用会阻塞住等待，在数据读取或写入后才返回结果。
 
@@ -375,144 +393,150 @@ io_uring、io_rings结构
 
 其中io_rings结构中sq, cq成员，分别代表了提交的请求的ring和已经完成的请求返回结构的ring。io_uring结构中是head和tail，用于控制队列中的头尾索引。即前文提到的，内核控制SQ ring的head和CQ ring的tail，应用程序控制SQ ring的tail和CQ ring的head。
 
+```c
 struct io_uring {
-u32 head ____cacheline_aligned_in_smp;
-u32 tail ____cacheline_aligned_in_smp;
+    u32 head ____cacheline_aligned_in_smp;
+    u32 tail ____cacheline_aligned_in_smp;
 };
 
 /*
-* This data is shared with the application through the mmap at offsets
-* IORING_OFF_SQ_RING and IORING_OFF_CQ_RING.
-*
-* The offsets to the member fields are published through struct
-* io_sqring_offsets when calling io_uring_setup.
-  */
-  struct io_rings {
-  /*
-    * Head and tail offsets into the ring; the offsets need to be
-    * masked to get valid indices.
-    *
-    * The kernel controls head of the sq ring and the tail of the cq ring,
-    * and the application controls tail of the sq ring and the head of the
-    * cq ring.
-      */
-      struct io_uring		sq, cq;
-      /*
-    * Bitmasks to apply to head and tail offsets (constant, equals
-    * ring_entries - 1)
-      */
-      u32			sq_ring_mask, cq_ring_mask;
-      /* Ring sizes (constant, power of 2) */
-      u32			sq_ring_entries, cq_ring_entries;
-      /*
-    * Number of invalid entries dropped by the kernel due to
-    * invalid index stored in array
-    *
-    * Written by the kernel, shouldn't be modified by the
-    * application (i.e. get number of "new events" by comparing to
-    * cached value).
-    *
-    * After a new SQ head value was read by the application this
-    * counter includes all submissions that were dropped reaching
-    * the new SQ head (and possibly more).
-      */
-      u32			sq_dropped;
-      /*
-    * Runtime SQ flags
-    *
-    * Written by the kernel, shouldn't be modified by the
-    * application.
-    *
-    * The application needs a full memory barrier before checking
-    * for IORING_SQ_NEED_WAKEUP after updating the sq tail.
-      */
-      u32			sq_flags;
-      /*
-    * Runtime CQ flags
-    *
-    * Written by the application, shouldn't be modified by the
-    * kernel.
-      */
-      u32                     cq_flags;
-      /*
-    * Number of completion events lost because the queue was full;
-    * this should be avoided by the application by making sure
-    * there are not more requests pending than there is space in
-    * the completion queue.
-    *
-    * Written by the kernel, shouldn't be modified by the
-    * application (i.e. get number of "new events" by comparing to
-    * cached value).
-    *
-    * As completion events come in out of order this counter is not
-    * ordered with any other data.
-      */
-      u32			cq_overflow;
-      /*
-    * Ring buffer of completion events.
-    *
-    * The kernel writes completion events fresh every time they are
-    * produced, so the application is allowed to modify pending
-    * entries.
-      */
-      struct io_uring_cqe	cqes[] ____cacheline_aligned_in_smp;
-      };
-      Submission Queue Entry单元数据结构
-      Submission Queue（下称SQ）是提交队列，核外写内核读的地方。Submission Queue Entry（下称SQE），即提交队列中的条目，队列由一个个条目组成。
+ * This data is shared with the application through the mmap at offsets
+ * IORING_OFF_SQ_RING and IORING_OFF_CQ_RING.
+ *
+ * The offsets to the member fields are published through struct
+ * io_sqring_offsets when calling io_uring_setup.
+ */
+struct io_rings {
+    /*
+     * Head and tail offsets into the ring; the offsets need to be
+     * masked to get valid indices.
+     *
+     * The kernel controls head of the sq ring and the tail of the cq ring,
+     * and the application controls tail of the sq ring and the head of the
+     * cq ring.
+     */
+    struct io_uring		sq, cq;
+    /*
+     * Bitmasks to apply to head and tail offsets (constant, equals
+     * ring_entries - 1)
+     */
+    u32			sq_ring_mask, cq_ring_mask;
+    /* Ring sizes (constant, power of 2) */
+    u32			sq_ring_entries, cq_ring_entries;
+    /*
+     * Number of invalid entries dropped by the kernel due to
+     * invalid index stored in array
+     *
+     * Written by the kernel, shouldn't be modified by the
+     * application (i.e. get number of "new events" by comparing to
+     * cached value).
+     *
+     * After a new SQ head value was read by the application this
+     * counter includes all submissions that were dropped reaching
+     * the new SQ head (and possibly more).
+     */
+    u32			sq_dropped;
+    /*
+     * Runtime SQ flags
+     *
+     * Written by the kernel, shouldn't be modified by the
+     * application.
+     *
+     * The application needs a full memory barrier before checking
+     * for IORING_SQ_NEED_WAKEUP after updating the sq tail.
+     */
+    u32			sq_flags;
+    /*
+     * Runtime CQ flags
+     *
+     * Written by the application, shouldn't be modified by the
+     * kernel.
+     */
+    u32                     cq_flags;
+    /*
+     * Number of completion events lost because the queue was full;
+     * this should be avoided by the application by making sure
+     * there are not more requests pending than there is space in
+     * the completion queue.
+     *
+     * Written by the kernel, shouldn't be modified by the
+     * application (i.e. get number of "new events" by comparing to
+     * cached value).
+     *
+     * As completion events come in out of order this counter is not
+     * ordered with any other data.
+     */
+    u32			cq_overflow;
+    /*
+     * Ring buffer of completion events.
+     *
+     * The kernel writes completion events fresh every time they are
+     * produced, so the application is allowed to modify pending
+     * entries.
+     */
+    struct io_uring_cqe	cqes[] ____cacheline_aligned_in_smp;
+};
+```
+
+Submission Queue Entry单元数据结构
+Submission Queue（下称SQ）是提交队列，核外写内核读的地方。Submission Queue Entry（下称SQE），即提交队列中的条目，队列由一个个条目组成。
 
 描述一个SQE会复杂很多，不仅是因为要描述更多的信息，也是因为可扩展性这一设计原则。
 
 我们需要操作码、标志集合、关联文件描述符、地址、偏移量，另外地，可能还需要表示优先级。
 
+```c
 /*
-* IO submission data structure (Submission Queue Entry)
-  */
-  struct io_uring_sqe {
-  __u8	opcode;		/* type of operation for this sqe */
-  __u8	flags;		/* IOSQE_ flags */
-  __u16	ioprio;		/* ioprio for the request */
-  __s32	fd;		/* file descriptor to do IO on */
-  union {
-  __u64	off;	/* offset into file */
-  __u64	addr2;
-  };
-  union {
-  __u64	addr;	/* pointer to buffer or iovecs */
-  __u64	splice_off_in;
-  };
-  __u32	len;		/* buffer size or number of iovecs */
-  union {
-  __kernel_rwf_t	rw_flags;
-  __u32		fsync_flags;
-  __u16		poll_events;	/* compatibility */
-  __u32		poll32_events;	/* word-reversed for BE */
-  __u32		sync_range_flags;
-  __u32		msg_flags;
-  __u32		timeout_flags;
-  __u32		accept_flags;
-  __u32		cancel_flags;
-  __u32		open_flags;
-  __u32		statx_flags;
-  __u32		fadvise_advice;
-  __u32		splice_flags;
-  };
-  __u64	user_data;	/* data to be passed back at completion time */
-  union {
-  struct {
-  /* pack this to avoid bogus arm OABI complaints */
-  union {
-  /* index into fixed buffers, if used */
-  __u16	buf_index;
-  /* for grouped buffer selection */
-  __u16	buf_group;
-  } __attribute__((packed));
-  /* personality to use, if used */
-  __u16	personality;
-  __s32	splice_fd_in;
-  };
-  __u64	__pad2[3];
-  };
-  };
+ * IO submission data structure (Submission Queue Entry)
+ */
+struct io_uring_sqe {
+    __u8	opcode;		/* type of operation for this sqe */
+    __u8	flags;		/* IOSQE_ flags */
+    __u16	ioprio;		/* ioprio for the request */
+    __s32	fd;		/* file descriptor to do IO on */
+    union {
+        __u64	off;	/* offset into file */
+        __u64	addr2;
+    };
+    union {
+        __u64	addr;	/* pointer to buffer or iovecs */
+        __u64	splice_off_in;
+    };
+    __u32	len;		/* buffer size or number of iovecs */
+    union {
+        __kernel_rwf_t	rw_flags;
+        __u32		fsync_flags;
+        __u16		poll_events;	/* compatibility */
+        __u32		poll32_events;	/* word-reversed for BE */
+        __u32		sync_range_flags;
+        __u32		msg_flags;
+        __u32		timeout_flags;
+        __u32		accept_flags;
+        __u32		cancel_flags;
+        __u32		open_flags;
+        __u32		statx_flags;
+        __u32		fadvise_advice;
+        __u32		splice_flags;
+    };
+    __u64	user_data;	/* data to be passed back at completion time */
+    union {
+        struct {
+            /* pack this to avoid bogus arm OABI complaints */
+            union {
+                /* index into fixed buffers, if used */
+                __u16	buf_index;
+                /* for grouped buffer selection */
+                __u16	buf_group;
+            } __attribute__((packed));
+            /* personality to use, if used */
+            __u16	personality;
+            __s32	splice_fd_in;
+        };
+        __u64	__pad2[3];
+    };
+};
+```
+
   opcode是操作码，例如IORING_OP_READV，代表向量读。
   flags是标志位集合。
   ioprio是请求的优先级，对于普通的读写，具体定义可以参照ioprio_set(2)，
@@ -529,202 +553,221 @@ Completion Queue（下称CQ）是完成队列，内核写核外读的地方。Co
 
 描述一个CQE就简单得多。
 
+```c
 /*
-* IO completion data structure (Completion Queue Entry)
-  */
-  struct io_uring_cqe {
-  __u64	user_data;	/* sqe->data submission passed back */
-  __s32	res;		/* result code for this event */
-  __u32	flags;
-  };
+ * IO completion data structure (Completion Queue Entry)
+ */
+struct io_uring_cqe {
+    __u64	user_data;	/* sqe->data submission passed back */
+    __s32	res;		/* result code for this event */
+    __u32	flags;
+};
+```
+
   user_data就是sqe发送时核外填写的，只不过在完成时回传而已，一个常见的用例就是作为一个指针，指向原始请求。从submission queue到completion queue，内核不会动这里面的数据
   res用来保存最终的这个sqe的执行结果，就是这个event的返回码，可以认为是系统调用的返回值，表示成功或失败等。如果接口成功的话返回传输的字节数，如果失败的话，就是错误码。如果错误发生，res就等于-EIO
   flags是标志位集合。如果flags设置为IORING_CQE_F_BUFFER，则前16位是buffer ID（调用链：io_uring_enter -> io_iopoll_check -> io_iopoll_getevents -> io_do_iopoll -> io_iopoll_complete -> io_put_rw_kbuf -> io_put_kbuf，最终会调用io_put_kbuf，如代码所示）。
-  /*
-* cqe->flags
-*
-* IORING_CQE_F_BUFFER	If set, the upper 16 bits are the buffer ID
-  */
-  #define IORING_CQE_F_BUFFER		(1U << 0)
+
+```c
+/*
+ * cqe->flags
+ *
+ * IORING_CQE_F_BUFFER	If set, the upper 16 bits are the buffer ID
+ */
+#define IORING_CQE_F_BUFFER		(1U << 0)
 
 enum {
-IORING_CQE_BUFFER_SHIFT		= 16,
+    IORING_CQE_BUFFER_SHIFT		= 16,
 };
+```
+
+```c
 static unsigned int io_put_kbuf(struct io_kiocb *req, struct io_buffer *kbuf)
 {
-unsigned int cflags;
+    unsigned int cflags;
 
-	cflags = kbuf->bid << IORING_CQE_BUFFER_SHIFT;
-	cflags |= IORING_CQE_F_BUFFER;
-	req->flags &= ~REQ_F_BUFFER_SELECTED;
-	kfree(kbuf);
-	return cflags;
+    cflags = kbuf->bid << IORING_CQE_BUFFER_SHIFT;
+    cflags |= IORING_CQE_F_BUFFER;
+    req->flags &= ~REQ_F_BUFFER_SELECTED;
+    kfree(kbuf);
+    return cflags;
 }
+```
+
 上下文结构io_ring_ctx
 前面介绍了SQE/CQE等关键的数据结构，他们是用来承载数据流的关键部分，有了数据流的关键数据结构我们还需要一个上下文数据结构，用于整个io_uring控制流。这就是io_ring_ctx，贯穿整个io_uring所有过程的数据结构，基本上在任何位置只需要你能持有该结构就可以找到任何数据所在的位置，例如，sq_sqes就是指向io_uring_sqe结构的指针，指向SQEs的首地址。
 
+```c
 struct io_ring_ctx {
-struct {
-struct percpu_ref	refs;
-} ____cacheline_aligned_in_smp;
+    struct {
+        struct percpu_ref	refs;
+    } ____cacheline_aligned_in_smp;
 
-	struct {
-		unsigned int		flags;
-		unsigned int		compat: 1;
-		unsigned int		limit_mem: 1;
-		unsigned int		cq_overflow_flushed: 1;
-		unsigned int		drain_next: 1;
-		unsigned int		eventfd_async: 1;
-		unsigned int		restricted: 1;
+    struct {
+        unsigned int		flags;
+        unsigned int		compat: 1;
+        unsigned int		limit_mem: 1;
+        unsigned int		cq_overflow_flushed: 1;
+        unsigned int		drain_next: 1;
+        unsigned int		eventfd_async: 1;
+        unsigned int		restricted: 1;
 
-		/*
-		 * Ring buffer of indices into array of io_uring_sqe, which is
-		 * mmapped by the application using the IORING_OFF_SQES offset.
-		 *
-		 * This indirection could e.g. be used to assign fixed
-		 * io_uring_sqe entries to operations and only submit them to
-		 * the queue when needed.
-		 *
-		 * The kernel modifies neither the indices array nor the entries
-		 * array.
-		 */
-		u32			*sq_array;
-		unsigned		cached_sq_head;
-		unsigned		sq_entries;
-		unsigned		sq_mask;
-		unsigned		sq_thread_idle;
-		unsigned		cached_sq_dropped;
-		unsigned		cached_cq_overflow;
-		unsigned long		sq_check_overflow;
+        /*
+         * Ring buffer of indices into array of io_uring_sqe, which is
+         * mmapped by the application using the IORING_OFF_SQES offset.
+         *
+         * This indirection could e.g. be used to assign fixed
+         * io_uring_sqe entries to operations and only submit them to
+         * the queue when needed.
+         *
+         * The kernel modifies neither the indices array nor the entries
+         * array.
+         */
+        u32			*sq_array;
+        unsigned		cached_sq_head;
+        unsigned		sq_entries;
+        unsigned		sq_mask;
+        unsigned		sq_thread_idle;
+        unsigned		cached_sq_dropped;
+        unsigned		cached_cq_overflow;
+        unsigned long		sq_check_overflow;
 
-		struct list_head	defer_list;
-		struct list_head	timeout_list;
-		struct list_head	cq_overflow_list;
+        struct list_head	defer_list;
+        struct list_head	timeout_list;
+        struct list_head	cq_overflow_list;
 
-		wait_queue_head_t	inflight_wait;
-		struct io_uring_sqe	*sq_sqes;
-	} ____cacheline_aligned_in_smp;
+        wait_queue_head_t	inflight_wait;
+        struct io_uring_sqe	*sq_sqes;
+    } ____cacheline_aligned_in_smp;
 
-	struct io_rings	*rings;
+    struct io_rings	*rings;
 
-	/* IO offload */
-	struct io_wq		*io_wq;
+    /* IO offload */
+    struct io_wq		*io_wq;
 
-	/*
-	 * For SQPOLL usage - we hold a reference to the parent task, so we
-	 * have access to the ->files
-	 */
-	struct task_struct	*sqo_task;
+    /*
+     * For SQPOLL usage - we hold a reference to the parent task, so we
+     * have access to the ->files
+     */
+    struct task_struct	*sqo_task;
 
-	/* Only used for accounting purposes */
-	struct mm_struct	*mm_account;
+    /* Only used for accounting purposes */
+    struct mm_struct	*mm_account;
 
 #ifdef CONFIG_BLK_CGROUP
-struct cgroup_subsys_state	*sqo_blkcg_css;
+    struct cgroup_subsys_state	*sqo_blkcg_css;
 #endif
 
-	struct io_sq_data	*sq_data;	/* if using sq thread polling */
+    struct io_sq_data	*sq_data;	/* if using sq thread polling */
 
-	struct wait_queue_head	sqo_sq_wait;
-	struct wait_queue_entry	sqo_wait_entry;
-	struct list_head	sqd_list;
+    struct wait_queue_head	sqo_sq_wait;
+    struct wait_queue_entry	sqo_wait_entry;
+    struct list_head	sqd_list;
 
-	/*
-	 * If used, fixed file set. Writers must ensure that ->refs is dead,
-	 * readers must ensure that ->refs is alive as long as the file* is
-	 * used. Only updated through io_uring_register(2).
-	 */
-	struct fixed_file_data	*file_data;
-	unsigned		nr_user_files;
+    /*
+     * If used, fixed file set. Writers must ensure that ->refs is dead,
+     * readers must ensure that ->refs is alive as long as the file* is
+     * used. Only updated through io_uring_register(2).
+     */
+    struct fixed_file_data	*file_data;
+    unsigned		nr_user_files;
 
-	/* if used, fixed mapped user buffers */
-	unsigned		nr_user_bufs;
-	struct io_mapped_ubuf	*user_bufs;
+    /* if used, fixed mapped user buffers */
+    unsigned		nr_user_bufs;
+    struct io_mapped_ubuf	*user_bufs;
 
-	struct user_struct	*user;
+    struct user_struct	*user;
 
-	const struct cred	*creds;
+    const struct cred	*creds;
 
 #ifdef CONFIG_AUDIT
-kuid_t			loginuid;
-unsigned int		sessionid;
+    kuid_t			loginuid;
+    unsigned int		sessionid;
 #endif
 
-	struct completion	ref_comp;
-	struct completion	sq_thread_comp;
+    struct completion	ref_comp;
+    struct completion	sq_thread_comp;
 
-	/* if all else fails... */
-	struct io_kiocb		*fallback_req;
+    /* if all else fails... */
+    struct io_kiocb		*fallback_req;
 
 #if defined(CONFIG_UNIX)
-struct socket		*ring_sock;
+    struct socket		*ring_sock;
 #endif
 
-	struct idr		io_buffer_idr;
+    struct idr		io_buffer_idr;
 
-	struct idr		personality_idr;
+    struct idr		personality_idr;
 
-	struct {
-		unsigned		cached_cq_tail;
-		unsigned		cq_entries;
-		unsigned		cq_mask;
-		atomic_t		cq_timeouts;
-		unsigned long		cq_check_overflow;
-		struct wait_queue_head	cq_wait;
-		struct fasync_struct	*cq_fasync;
-		struct eventfd_ctx	*cq_ev_fd;
-	} ____cacheline_aligned_in_smp;
+    struct {
+        unsigned		cached_cq_tail;
+        unsigned		cq_entries;
+        unsigned		cq_mask;
+        atomic_t		cq_timeouts;
+        unsigned long		cq_check_overflow;
+        struct wait_queue_head	cq_wait;
+        struct fasync_struct	*cq_fasync;
+        struct eventfd_ctx	*cq_ev_fd;
+    } ____cacheline_aligned_in_smp;
 
-	struct {
-		struct mutex		uring_lock;
-		wait_queue_head_t	wait;
-	} ____cacheline_aligned_in_smp;
+    struct {
+        struct mutex		uring_lock;
+        wait_queue_head_t	wait;
+    } ____cacheline_aligned_in_smp;
 
-	struct {
-		spinlock_t		completion_lock;
+    struct {
+        spinlock_t		completion_lock;
 
-		/*
-		 * ->iopoll_list is protected by the ctx->uring_lock for
-		 * io_uring instances that don't use IORING_SETUP_SQPOLL.
-		 * For SQPOLL, only the single threaded io_sq_thread() will
-		 * manipulate the list, hence no extra locking is needed there.
-		 */
-		struct list_head	iopoll_list;
-		struct hlist_head	*cancel_hash;
-		unsigned		cancel_hash_bits;
-		bool			poll_multi_file;
+        /*
+         * ->iopoll_list is protected by the ctx->uring_lock for
+         * io_uring instances that don't use IORING_SETUP_SQPOLL.
+         * For SQPOLL, only the single threaded io_sq_thread() will
+         * manipulate the list, hence no extra locking is needed there.
+         */
+        struct list_head	iopoll_list;
+        struct hlist_head	*cancel_hash;
+        unsigned		cancel_hash_bits;
+        bool			poll_multi_file;
 
-		spinlock_t		inflight_lock;
-		struct list_head	inflight_list;
-	} ____cacheline_aligned_in_smp;
+        spinlock_t		inflight_lock;
+        struct list_head	inflight_list;
+    } ____cacheline_aligned_in_smp;
 
-	struct delayed_work		file_put_work;
-	struct llist_head		file_put_llist;
+    struct delayed_work		file_put_work;
+    struct llist_head		file_put_llist;
 
-	struct work_struct		exit_work;
-	struct io_restriction		restrictions;
+    struct work_struct		exit_work;
+    struct io_restriction		restrictions;
 };
+```
+
 关键流程
 数据结构定义好了，逻辑实现具体是如何驱动这些数据结构的呢？使用上，大体分为准备、提交、收割过程。
 
 有几个io_uring相关的系统调用：
 
+```c
 #include <linux/io_uring.h>
 
 int io_uring_setup(u32 entries, struct io_uring_params *p);
 
 int io_uring_enter(unsigned int fd, unsigned int to_submit,
-unsigned int min_complete, unsigned int flags,
-sigset_t *sig);
+                   unsigned int min_complete, unsigned int flags,
+                   sigset_t *sig);
 
 int io_uring_register(unsigned int fd, unsigned int opcode,
-void *arg, unsigned int nr_args);
+                      void *arg, unsigned int nr_args);
+```
+
 下面分析关键流程。
 
 io_uring准备阶段
 io_uring通过io_uring_setup完成准备阶段。
 
+```c
 int io_uring_setup(u32 entries, struct io_uring_params *p);
+```
+
 io_uring_setup系统调用的过程就是初始化相关数据结构，建立好对应的缓存区，然后通过系统调用的参数io_uring_params结构传递回去，告诉核外环内存地址在哪，起始指针的地址在哪等关键的信息。
 
 需要初始化内存的内存分为三个区域，分别是SQ，CQ，SQEs。内核初始化SQ和CQ，此外，提交请求在SQ，CQ之间有一个间接数组，即内核提供了一个Submission Queue Entries（SQEs）数组。之所以额外采用了一个数组保存SQEs，是为了方便通过环形缓冲区提交内存上不连续的请求。SQ和CQ中每个节点保存的都是SQEs数组的索引，而不是实际的请求，实际的请求只保存在SQEs数组中。这样在提交请求时，就可以批量提交一组SQEs上不连续的请求。
@@ -745,343 +788,363 @@ sq_entries是输出参数，由内核填充，让应用程序知道这个ring支
 类似地，cq_entries告诉应用程序，CQ ring有多大。
 sq_off和cq_off分别是io_sqring_offsets和io_cqring_offsets结构，是内核与核外的约定，分别描述了SQ和CQ的指针在mmap中的offset
 其他的结构成员涉及到高级用法，暂时按下不表。
+
+```c
 /*
-* Passed in for io_uring_setup(2). Copied back with updated info on success
-  */
-  struct io_uring_params {
-  __u32 sq_entries;
-  __u32 cq_entries;
-  __u32 flags;
-  __u32 sq_thread_cpu;
-  __u32 sq_thread_idle;
-  __u32 features;
-  __u32 wq_fd;
-  __u32 resv[3];
-  struct io_sqring_offsets sq_off;
-  struct io_cqring_offsets cq_off;
-  };
+ * Passed in for io_uring_setup(2). Copied back with updated info on success
+ */
+struct io_uring_params {
+    __u32 sq_entries;
+    __u32 cq_entries;
+    __u32 flags;
+    __u32 sq_thread_cpu;
+    __u32 sq_thread_idle;
+    __u32 features;
+    __u32 wq_fd;
+    __u32 resv[3];
+    struct io_sqring_offsets sq_off;
+    struct io_cqring_offsets cq_off;
+};
 
 /*
-* io_uring_params->features flags
-  */
-  #define IORING_FEAT_SINGLE_MMAP		(1U << 0)
-  #define IORING_FEAT_NODROP		(1U << 1)
-  #define IORING_FEAT_SUBMIT_STABLE	(1U << 2)
-  #define IORING_FEAT_RW_CUR_POS		(1U << 3)
-  #define IORING_FEAT_CUR_PERSONALITY	(1U << 4)
-  #define IORING_FEAT_FAST_POLL		(1U << 5)
-  #define IORING_FEAT_POLL_32BITS 	(1U << 6)
+ * io_uring_params->features flags
+ */
+#define IORING_FEAT_SINGLE_MMAP		(1U << 0)
+#define IORING_FEAT_NODROP		(1U << 1)
+#define IORING_FEAT_SUBMIT_STABLE	(1U << 2)
+#define IORING_FEAT_RW_CUR_POS		(1U << 3)
+#define IORING_FEAT_CUR_PERSONALITY	(1U << 4)
+#define IORING_FEAT_FAST_POLL		(1U << 5)
+#define IORING_FEAT_POLL_32BITS 	(1U << 6)
+```
+
   再从实现上来解析，如下为io_uring_setup代码。
 
+```c
 /*
-* Sets up an aio uring context, and returns the fd. Applications asks for a
-* ring size, we return the actual sq/cq ring sizes (among other things) in the
-* params structure passed in.
-  */
-  static long io_uring_setup(u32 entries, struct io_uring_params __user *params)
-  {
-  struct io_uring_params p;
-  int i;
+ * Sets up an aio uring context, and returns the fd. Applications asks for a
+ * ring size, we return the actual sq/cq ring sizes (among other things) in the
+ * params structure passed in.
+ */
+static long io_uring_setup(u32 entries, struct io_uring_params __user *params)
+{
+    struct io_uring_params p;
+    int i;
 
-  if (copy_from_user(&p, params, sizeof(p)))
-  return -EFAULT;
-  for (i = 0; i < ARRAY_SIZE(p.resv); i++) {
-  if (p.resv[i])
-  return -EINVAL;
-  }
+    if (copy_from_user(&p, params, sizeof(p)))
+        return -EFAULT;
+    for (i = 0; i < ARRAY_SIZE(p.resv); i++) {
+        if (p.resv[i])
+            return -EINVAL;
+    }
 
-  if (p.flags & ~(IORING_SETUP_IOPOLL | IORING_SETUP_SQPOLL |
-  IORING_SETUP_SQ_AFF | IORING_SETUP_CQSIZE |
-  IORING_SETUP_CLAMP | IORING_SETUP_ATTACH_WQ |
-  IORING_SETUP_R_DISABLED))
-  return -EINVAL;
+    if (p.flags & ~(IORING_SETUP_IOPOLL | IORING_SETUP_SQPOLL |
+            IORING_SETUP_SQ_AFF | IORING_SETUP_CQSIZE |
+            IORING_SETUP_CLAMP | IORING_SETUP_ATTACH_WQ |
+            IORING_SETUP_R_DISABLED))
+        return -EINVAL;
 
-  return  io_uring_create(entries, &p, params);
-  }
+    return  io_uring_create(entries, &p, params);
+}
+```
+
   经过标志位非法检查之后，关键是调用内部函数io_uring_create实现实例创建过程。
 
 首先需要创建一个上下文结构io_ring_ctx用来管理整个会话。
 随后实现SQ和CQ内存区的映射，使用IORING_OFF_CQ_RING偏移量，使用io_cqring_offsets结构的实例，即io_uring_params中cq_off这个成员，SQ使用IORING_OFF_SQES这个偏移量。
 其余的是一些错误检查、权限检查、资源配额检查等检查逻辑。
-static int io_uring_create(unsigned entriesstatic int io_uring_create(unsigned entries, struct io_uring_params *p,
-struct io_uring_params __user *params)
+
+```c
+static int io_uring_create(unsigned entries, struct io_uring_params *p,
+                           struct io_uring_params __user *params)
 {
-struct user_struct *user = NULL;
-struct io_ring_ctx *ctx;
-bool limit_mem;
-int ret;
+    struct user_struct *user = NULL;
+    struct io_ring_ctx *ctx;
+    bool limit_mem;
+    int ret;
 
-	if (!entries)
-		return -EINVAL;
-	if (entries > IORING_MAX_ENTRIES) {
-		if (!(p->flags & IORING_SETUP_CLAMP))
-			return -EINVAL;
-		entries = IORING_MAX_ENTRIES;
-	}
+    if (!entries)
+        return -EINVAL;
+    if (entries > IORING_MAX_ENTRIES) {
+        if (!(p->flags & IORING_SETUP_CLAMP))
+            return -EINVAL;
+        entries = IORING_MAX_ENTRIES;
+    }
 
-	/*
-	 * Use twice as many entries for the CQ ring. It's possible for the
-	 * application to drive a higher depth than the size of the SQ ring,
-	 * since the sqes are only used at submission time. This allows for
-	 * some flexibility in overcommitting a bit. If the application has
-	 * set IORING_SETUP_CQSIZE, it will have passed in the desired number
-	 * of CQ ring entries manually.
-	 */
-	p->sq_entries = roundup_pow_of_two(entries);
-	if (p->flags & IORING_SETUP_CQSIZE) {
-		/*
-		 * If IORING_SETUP_CQSIZE is set, we do the same roundup
-		 * to a power-of-two, if it isn't already. We do NOT impose
-		 * any cq vs sq ring sizing.
-		 */
-		if (!p->cq_entries)
-			return -EINVAL;
-		if (p->cq_entries > IORING_MAX_CQ_ENTRIES) {
-			if (!(p->flags & IORING_SETUP_CLAMP))
-				return -EINVAL;
-			p->cq_entries = IORING_MAX_CQ_ENTRIES;
-		}
-		p->cq_entries = roundup_pow_of_two(p->cq_entries);
-		if (p->cq_entries < p->sq_entries)
-			return -EINVAL;
-	} else {
-		p->cq_entries = 2 * p->sq_entries;
-	}
+    /*
+     * Use twice as many entries for the CQ ring. It's possible for the
+     * application to drive a higher depth than the size of the SQ ring,
+     * since the sqes are only used at submission time. This allows for
+     * some flexibility in overcommitting a bit. If the application has
+     * set IORING_SETUP_CQSIZE, it will have passed in the desired number
+     * of CQ ring entries manually.
+     */
+    p->sq_entries = roundup_pow_of_two(entries);
+    if (p->flags & IORING_SETUP_CQSIZE) {
+        /*
+         * If IORING_SETUP_CQSIZE is set, we do the same roundup
+         * to a power-of-two, if it isn't already. We do NOT impose
+         * any cq vs sq ring sizing.
+         */
+        if (!p->cq_entries)
+            return -EINVAL;
+        if (p->cq_entries > IORING_MAX_CQ_ENTRIES) {
+            if (!(p->flags & IORING_SETUP_CLAMP))
+                return -EINVAL;
+            p->cq_entries = IORING_MAX_CQ_ENTRIES;
+        }
+        p->cq_entries = roundup_pow_of_two(p->cq_entries);
+        if (p->cq_entries < p->sq_entries)
+            return -EINVAL;
+    } else {
+        p->cq_entries = 2 * p->sq_entries;
+    }
 
-	user = get_uid(current_user());
-	limit_mem = !capable(CAP_IPC_LOCK);
+    user = get_uid(current_user());
+    limit_mem = !capable(CAP_IPC_LOCK);
 
-	if (limit_mem) {
-		ret = __io_account_mem(user,
-				ring_pages(p->sq_entries, p->cq_entries));
-		if (ret) {
-			free_uid(user);
-			return ret;
-		}
-	}
+    if (limit_mem) {
+        ret = __io_account_mem(user,
+                ring_pages(p->sq_entries, p->cq_entries));
+        if (ret) {
+            free_uid(user);
+            return ret;
+        }
+    }
 
-	ctx = io_ring_ctx_alloc(p);
-	if (!ctx) {
-		if (limit_mem)
-			__io_unaccount_mem(user, ring_pages(p->sq_entries,
-								p->cq_entries));
-		free_uid(user);
-		return -ENOMEM;
-	}
-	ctx->compat = in_compat_syscall();
-	ctx->user = user;
-	ctx->creds = get_current_cred();
+    ctx = io_ring_ctx_alloc(p);
+    if (!ctx) {
+        if (limit_mem)
+            __io_unaccount_mem(user, ring_pages(p->sq_entries,
+                                p->cq_entries));
+        free_uid(user);
+        return -ENOMEM;
+    }
+    ctx->compat = in_compat_syscall();
+    ctx->user = user;
+    ctx->creds = get_current_cred();
 #ifdef CONFIG_AUDIT
-ctx->loginuid = current->loginuid;
-ctx->sessionid = current->sessionid;
+    ctx->loginuid = current->loginuid;
+    ctx->sessionid = current->sessionid;
 #endif
-ctx->sqo_task = get_task_struct(current);
+    ctx->sqo_task = get_task_struct(current);
 
-	/*
-	 * This is just grabbed for accounting purposes. When a process exits,
-	 * the mm is exited and dropped before the files, hence we need to hang
-	 * on to this mm purely for the purposes of being able to unaccount
-	 * memory (locked/pinned vm). It's not used for anything else.
-	 */
-	mmgrab(current->mm);
-	ctx->mm_account = current->mm;
+    /*
+     * This is just grabbed for accounting purposes. When a process exits,
+     * the mm is exited and dropped before the files, hence we need to hang
+     * on to this mm purely for the purposes of being able to unaccount
+     * memory (locked/pinned vm). It's not used for anything else.
+     */
+    mmgrab(current->mm);
+    ctx->mm_account = current->mm;
 
 #ifdef CONFIG_BLK_CGROUP
-/*
-* The sq thread will belong to the original cgroup it was inited in.
-* If the cgroup goes offline (e.g. disabling the io controller), then
-* issued bios will be associated with the closest cgroup later in the
-* block layer.
-  */
-  rcu_read_lock();
-  ctx->sqo_blkcg_css = blkcg_css();
-  ret = css_tryget_online(ctx->sqo_blkcg_css);
-  rcu_read_unlock();
-  if (!ret) {
-  /* don't init against a dying cgroup, have the user try again */
-  ctx->sqo_blkcg_css = NULL;
-  ret = -ENODEV;
-  goto err;
-  }
-  #endif
+    /*
+     * The sq thread will belong to the original cgroup it was inited in.
+     * If the cgroup goes offline (e.g. disabling the io controller), then
+     * issued bios will be associated with the closest cgroup later in the
+     * block layer.
+     */
+    rcu_read_lock();
+    ctx->sqo_blkcg_css = blkcg_css();
+    ret = css_tryget_online(ctx->sqo_blkcg_css);
+    rcu_read_unlock();
+    if (!ret) {
+        /* don't init against a dying cgroup, have the user try again */
+        ctx->sqo_blkcg_css = NULL;
+        ret = -ENODEV;
+        goto err;
+    }
+#endif
 
-  /*
-    * Account memory _before_ installing the file descriptor. Once
-    * the descriptor is installed, it can get closed at any time. Also
-    * do this before hitting the general error path, as ring freeing
-    * will un-account as well.
-      */
-      io_account_mem(ctx, ring_pages(p->sq_entries, p->cq_entries),
-      ACCT_LOCKED);
-      ctx->limit_mem = limit_mem;
+    /*
+     * Account memory _before_ installing the file descriptor. Once
+     * the descriptor is installed, it can get closed at any time. Also
+     * do this before hitting the general error path, as ring freeing
+     * will un-account as well.
+     */
+    io_account_mem(ctx, ring_pages(p->sq_entries, p->cq_entries),
+               ACCT_LOCKED);
+    ctx->limit_mem = limit_mem;
 
-  ret = io_allocate_scq_urings(ctx, p);
-  if (ret)
-  goto err;
+    ret = io_allocate_scq_urings(ctx, p);
+    if (ret)
+        goto err;
 
-  ret = io_sq_offload_create(ctx, p);
-  if (ret)
-  goto err;
+    ret = io_sq_offload_create(ctx, p);
+    if (ret)
+        goto err;
 
-  if (!(p->flags & IORING_SETUP_R_DISABLED))
-  io_sq_offload_start(ctx);
+    if (!(p->flags & IORING_SETUP_R_DISABLED))
+        io_sq_offload_start(ctx);
 
-  memset(&p->sq_off, 0, sizeof(p->sq_off));
-  p->sq_off.head = offsetof(struct io_rings, sq.head);
-  p->sq_off.tail = offsetof(struct io_rings, sq.tail);
-  p->sq_off.ring_mask = offsetof(struct io_rings, sq_ring_mask);
-  p->sq_off.ring_entries = offsetof(struct io_rings, sq_ring_entries);
-  p->sq_off.flags = offsetof(struct io_rings, sq_flags);
-  p->sq_off.dropped = offsetof(struct io_rings, sq_dropped);
-  p->sq_off.array = (char *)ctx->sq_array - (char *)ctx->rings;
+    memset(&p->sq_off, 0, sizeof(p->sq_off));
+    p->sq_off.head = offsetof(struct io_rings, sq.head);
+    p->sq_off.tail = offsetof(struct io_rings, sq.tail);
+    p->sq_off.ring_mask = offsetof(struct io_rings, sq_ring_mask);
+    p->sq_off.ring_entries = offsetof(struct io_rings, sq_ring_entries);
+    p->sq_off.flags = offsetof(struct io_rings, sq_flags);
+    p->sq_off.dropped = offsetof(struct io_rings, sq_dropped);
+    p->sq_off.array = (char *)ctx->sq_array - (char *)ctx->rings;
 
-  memset(&p->cq_off, 0, sizeof(p->cq_off));
-  p->cq_off.head = offsetof(struct io_rings, cq.head);
-  p->cq_off.tail = offsetof(struct io_rings, cq.tail);
-  p->cq_off.ring_mask = offsetof(struct io_rings, cq_ring_mask);
-  p->cq_off.ring_entries = offsetof(struct io_rings, cq_ring_entries);
-  p->cq_off.overflow = offsetof(struct io_rings, cq_overflow);
-  p->cq_off.cqes = offsetof(struct io_rings, cqes);
-  p->cq_off.flags = offsetof(struct io_rings, cq_flags);
+    memset(&p->cq_off, 0, sizeof(p->cq_off));
+    p->cq_off.head = offsetof(struct io_rings, cq.head);
+    p->cq_off.tail = offsetof(struct io_rings, cq.tail);
+    p->cq_off.ring_mask = offsetof(struct io_rings, cq_ring_mask);
+    p->cq_off.ring_entries = offsetof(struct io_rings, cq_ring_entries);
+    p->cq_off.overflow = offsetof(struct io_rings, cq_overflow);
+    p->cq_off.cqes = offsetof(struct io_rings, cqes);
+    p->cq_off.flags = offsetof(struct io_rings, cq_flags);
 
-  p->features = IORING_FEAT_SINGLE_MMAP | IORING_FEAT_NODROP |
-  IORING_FEAT_SUBMIT_STABLE | IORING_FEAT_RW_CUR_POS |
-  IORING_FEAT_CUR_PERSONALITY | IORING_FEAT_FAST_POLL |
-  IORING_FEAT_POLL_32BITS;
+    p->features = IORING_FEAT_SINGLE_MMAP | IORING_FEAT_NODROP |
+            IORING_FEAT_SUBMIT_STABLE | IORING_FEAT_RW_CUR_POS |
+            IORING_FEAT_CUR_PERSONALITY | IORING_FEAT_FAST_POLL |
+            IORING_FEAT_POLL_32BITS;
 
-  if (copy_to_user(params, p, sizeof(*p))) {
-  ret = -EFAULT;
-  goto err;
-  }
+    if (copy_to_user(params, p, sizeof(*p))) {
+        ret = -EFAULT;
+        goto err;
+    }
 
-  /*
-    * Install ring fd as the very last thing, so we don't risk someone
-    * having closed it before we finish setup
-      */
-      ret = io_uring_get_fd(ctx);
-      if (ret < 0)
-      goto err;
+    /*
+     * Install ring fd as the very last thing, so we don't risk someone
+     * having closed it before we finish setup
+     */
+    ret = io_uring_get_fd(ctx);
+    if (ret < 0)
+        goto err;
 
-  trace_io_uring_create(ret, ctx, p->sq_entries, p->cq_entries, p->flags);
-  return ret;
-  err:
-  io_ring_ctx_wait_and_kill(ctx);
-  return ret;
-  }
+    trace_io_uring_create(ret, ctx, p->sq_entries, p->cq_entries, p->flags);
+    return ret;
+err:
+    io_ring_ctx_wait_and_kill(ctx);
+    return ret;
+}
+```
+
   io_sqring_offsets、io_cqring_offsets等相关结构、标志位集合。
 
 预定义offset
 如果要表征分配的是io uring相关的一些内存，就需要预定义一些offset，如IORING_OFF_SQ_RING、IORING_OFF_SQES和IORING_OFF_CQ_RING，这些offset值定义了保存到这个三个结构保存到位置。这里mmap的时候，就使用了这些offset。
 
+```c
 /*
-* Magic offsets for the application to mmap the data it needs
-  */
-  #define IORING_OFF_SQ_RING		0ULL
-  #define IORING_OFF_CQ_RING		0x8000000ULL
-  #define IORING_OFF_SQES			0x10000000ULL
+ * Magic offsets for the application to mmap the data it needs
+ */
+#define IORING_OFF_SQ_RING		0ULL
+#define IORING_OFF_CQ_RING		0x8000000ULL
+#define IORING_OFF_SQES			0x10000000ULL
 
 /*
-* Filled with the offset for mmap(2)
-  */
-  struct io_sqring_offsets {
-  __u32 head;
-  __u32 tail;
-  __u32 ring_mask;
-  __u32 ring_entries;
-  __u32 flags;
-  __u32 dropped;
-  __u32 array;
-  __u32 resv1;
-  __u64 resv2;
-  };
-
-/*
-* sq_ring->flags
-  */
-  #define IORING_SQ_NEED_WAKEUP	(1U << 0) /* needs io_uring_enter wakeup */
-  #define IORING_SQ_CQ_OVERFLOW	(1U << 1) /* CQ ring is overflown */
-
-struct io_cqring_offsets {
-__u32 head;
-__u32 tail;
-__u32 ring_mask;
-__u32 ring_entries;
-__u32 overflow;
-__u32 cqes;
-__u32 flags;
-__u32 resv1;
-__u64 resv2;
+ * Filled with the offset for mmap(2)
+ */
+struct io_sqring_offsets {
+    __u32 head;
+    __u32 tail;
+    __u32 ring_mask;
+    __u32 ring_entries;
+    __u32 flags;
+    __u32 dropped;
+    __u32 array;
+    __u32 resv1;
+    __u64 resv2;
 };
 
 /*
-* cq_ring->flags
-  */
+ * sq_ring->flags
+ */
+#define IORING_SQ_NEED_WAKEUP	(1U << 0) /* needs io_uring_enter wakeup */
+#define IORING_SQ_CQ_OVERFLOW	(1U << 1) /* CQ ring is overflown */
+
+struct io_cqring_offsets {
+    __u32 head;
+    __u32 tail;
+    __u32 ring_mask;
+    __u32 ring_entries;
+    __u32 overflow;
+    __u32 cqes;
+    __u32 flags;
+    __u32 resv1;
+    __u64 resv2;
+};
+
+/*
+ * cq_ring->flags
+ */
 
 /* disable eventfd notifications */
 #define IORING_CQ_EVENTFD_DISABLED	(1U << 0)
 
 /*
-* io_uring_enter(2) flags
-  */
-  #define IORING_ENTER_GETEVENTS	(1U << 0)
-  #define IORING_ENTER_SQ_WAKEUP	(1U << 1)
-  #define IORING_ENTER_SQ_WAIT	(1U << 2)
+ * io_uring_enter(2) flags
+ */
+#define IORING_ENTER_GETEVENTS	(1U << 0)
+#define IORING_ENTER_SQ_WAKEUP	(1U << 1)
+#define IORING_ENTER_SQ_WAIT	(1U << 2)
 
 /*
-* io_uring_register(2) opcodes and arguments
-  */
-  enum {
-  IORING_REGISTER_BUFFERS			= 0,
-  IORING_UNREGISTER_BUFFERS		= 1,
-  IORING_REGISTER_FILES			= 2,
-  IORING_UNREGISTER_FILES			= 3,
-  IORING_REGISTER_EVENTFD			= 4,
-  IORING_UNREGISTER_EVENTFD		= 5,
-  IORING_REGISTER_FILES_UPDATE		= 6,
-  IORING_REGISTER_EVENTFD_ASYNC		= 7,
-  IORING_REGISTER_PROBE			= 8,
-  IORING_REGISTER_PERSONALITY		= 9,
-  IORING_UNREGISTER_PERSONALITY		= 10,
-  IORING_REGISTER_RESTRICTIONS		= 11,
-  IORING_REGISTER_ENABLE_RINGS		= 12,
+ * io_uring_register(2) opcodes and arguments
+ */
+enum {
+    IORING_REGISTER_BUFFERS			= 0,
+    IORING_UNREGISTER_BUFFERS		= 1,
+    IORING_REGISTER_FILES			= 2,
+    IORING_UNREGISTER_FILES			= 3,
+    IORING_REGISTER_EVENTFD			= 4,
+    IORING_UNREGISTER_EVENTFD		= 5,
+    IORING_REGISTER_FILES_UPDATE		= 6,
+    IORING_REGISTER_EVENTFD_ASYNC		= 7,
+    IORING_REGISTER_PROBE			= 8,
+    IORING_REGISTER_PERSONALITY		= 9,
+    IORING_UNREGISTER_PERSONALITY		= 10,
+    IORING_REGISTER_RESTRICTIONS		= 11,
+    IORING_REGISTER_ENABLE_RINGS		= 12,
 
-  /* this goes last */
-  IORING_REGISTER_LAST
-  };
+    /* this goes last */
+    IORING_REGISTER_LAST
+};
+```
+
   具体的实践，可以参考如下liburing中的初始化函数io_uring_queue_init中对io_uring_setup的使用（http://git.kernel.dk/cgit/liburing/tree/src/setup.c）。
 
 liburing中使用io_uring_setup的部分代码
 
+```c
 /*
-* Returns -1 on error, or zero on success. On success, 'ring'
-* contains the necessary information to read/write to the rings.
-  */
-  int io_uring_queue_init(unsigned entries, struct io_uring *ring, unsigned flags)
-  {
-  struct io_uring_params p;
-  int fd, ret;
+ * Returns -1 on error, or zero on success. On success, 'ring'
+ * contains the necessary information to read/write to the rings.
+ */
+int io_uring_queue_init(unsigned entries, struct io_uring *ring, unsigned flags)
+{
+    struct io_uring_params p;
+    int fd, ret;
 
-  memset(&p, 0, sizeof(p));
-  p.flags = flags;
+    memset(&p, 0, sizeof(p));
+    p.flags = flags;
 
-  fd = io_uring_setup(entries, &p);
-  if (fd < 0)
-  return fd;
+    fd = io_uring_setup(entries, &p);
+    if (fd < 0)
+        return fd;
 
-  ret = io_uring_queue_mmap(fd, &p, ring);
-  if (ret)
-  close(fd);
+    ret = io_uring_queue_mmap(fd, &p, ring);
+    if (ret)
+        close(fd);
 
-  return ret;
-  }
+    return ret;
+}
+```
+
   注意mmap的时候需要传入MAP_POPULATE参数，为文件映射通过预读的方式准备好页表，随后对映射区的访问不会被page fault。
 
 IO提交
 在初始化完成之后，应用程序就可以使用这些队列来添加IO请求，即填充SQE。当请求都加入SQ后，应用程序还需要某种方式告诉内核，生产的请求待消费，这就是提交IO请求，可以通过io_uring_enter系统调用。
 
+```c
 int io_uring_enter(unsigned int fd, unsigned int to_submit,
-unsigned int min_complete, unsigned int flags,
-sigset_t *sig);
+                   unsigned int min_complete, unsigned int flags,
+                   sigset_t *sig);
+```
+
 内核将SQ中的请求提交给Block层。这个系统调用既能提交，也能等待。
 
 具体的实现是找到一个空闲的SQE，根据请求设置SQE，并将这个SQE的索引放到SQ中。SQ是一个典型的ring buffer，有head，tail两个成员，如果head == tail，意味着队列为空。SQE设置完成后，需要修改SQ的tail，以表示向ring buffer中插入了一个请求。
@@ -1109,151 +1172,160 @@ io_uring提供了submission offload模式，使得提交过程完全不需要进
 
 内核中io_uring_enter的相关代码如下。
 
+```c
 SYSCALL_DEFINE6(io_uring_enter, unsigned int, fd, u32, to_submit,
-u32, min_complete, u32, flags, const sigset_t __user *, sig,
-size_t, sigsz)
+        u32, min_complete, u32, flags, const sigset_t __user *, sig,
+        size_t, sigsz)
 {
-struct io_ring_ctx *ctx;
-long ret = -EBADF;
-int submitted = 0;
-struct fd f;
+    struct io_ring_ctx *ctx;
+    long ret = -EBADF;
+    int submitted = 0;
+    struct fd f;
 
-	io_run_task_work();
+    io_run_task_work();
 
-	if (flags & ~(IORING_ENTER_GETEVENTS | IORING_ENTER_SQ_WAKEUP |
-			IORING_ENTER_SQ_WAIT))
-		return -EINVAL;
+    if (flags & ~(IORING_ENTER_GETEVENTS | IORING_ENTER_SQ_WAKEUP |
+            IORING_ENTER_SQ_WAIT))
+        return -EINVAL;
 
-	f = fdget(fd);
-	if (!f.file)
-		return -EBADF;
+    f = fdget(fd);
+    if (!f.file)
+        return -EBADF;
 
-	ret = -EOPNOTSUPP;
-	if (f.file->f_op != &io_uring_fops)
-		goto out_fput;
+    ret = -EOPNOTSUPP;
+    if (f.file->f_op != &io_uring_fops)
+        goto out_fput;
 
-	ret = -ENXIO;
-	ctx = f.file->private_data;
-	if (!percpu_ref_tryget(&ctx->refs))
-		goto out_fput;
+    ret = -ENXIO;
+    ctx = f.file->private_data;
+    if (!percpu_ref_tryget(&ctx->refs))
+        goto out_fput;
 
-	ret = -EBADFD;
-	if (ctx->flags & IORING_SETUP_R_DISABLED)
-		goto out;
+    ret = -EBADFD;
+    if (ctx->flags & IORING_SETUP_R_DISABLED)
+        goto out;
 
-	/*
-	 * For SQ polling, the thread will do all submissions and completions.
-	 * Just return the requested submit count, and wake the thread if
-	 * we were asked to.
-	 */
-	ret = 0;
-	if (ctx->flags & IORING_SETUP_SQPOLL) {
-		if (!list_empty_careful(&ctx->cq_overflow_list))
-			io_cqring_overflow_flush(ctx, false, NULL, NULL);
-		if (flags & IORING_ENTER_SQ_WAKEUP)
-			wake_up(&ctx->sq_data->wait);
-		if (flags & IORING_ENTER_SQ_WAIT)
-			io_sqpoll_wait_sq(ctx);
-		submitted = to_submit;
-	} else if (to_submit) {
-		ret = io_uring_add_task_file(ctx, f.file);
-		if (unlikely(ret))
-			goto out;
-		mutex_lock(&ctx->uring_lock);
-		submitted = io_submit_sqes(ctx, to_submit);
-		mutex_unlock(&ctx->uring_lock);
+    /*
+     * For SQ polling, the thread will do all submissions and completions.
+     * Just return the requested submit count, and wake the thread if
+     * we were asked to.
+     */
+    ret = 0;
+    if (ctx->flags & IORING_SETUP_SQPOLL) {
+        if (!list_empty_careful(&ctx->cq_overflow_list))
+            io_cqring_overflow_flush(ctx, false, NULL, NULL);
+        if (flags & IORING_ENTER_SQ_WAKEUP)
+            wake_up(&ctx->sq_data->wait);
+        if (flags & IORING_ENTER_SQ_WAIT)
+            io_sqpoll_wait_sq(ctx);
+        submitted = to_submit;
+    } else if (to_submit) {
+        ret = io_uring_add_task_file(ctx, f.file);
+        if (unlikely(ret))
+            goto out;
+        mutex_lock(&ctx->uring_lock);
+        submitted = io_submit_sqes(ctx, to_submit);
+        mutex_unlock(&ctx->uring_lock);
 
-		if (submitted != to_submit)
-			goto out;
-	}
-	if (flags & IORING_ENTER_GETEVENTS) {
-		min_complete = min(min_complete, ctx->cq_entries);
+        if (submitted != to_submit)
+            goto out;
+    }
+    if (flags & IORING_ENTER_GETEVENTS) {
+        min_complete = min(min_complete, ctx->cq_entries);
 
-		/*
-		 * When SETUP_IOPOLL and SETUP_SQPOLL are both enabled, user
-		 * space applications don't need to do io completion events
-		 * polling again, they can rely on io_sq_thread to do polling
-		 * work, which can reduce cpu usage and uring_lock contention.
-		 */
-		if (ctx->flags & IORING_SETUP_IOPOLL &&
-		    !(ctx->flags & IORING_SETUP_SQPOLL)) {
-			ret = io_iopoll_check(ctx, min_complete);
-		} else {
-			ret = io_cqring_wait(ctx, min_complete, sig, sigsz);
-		}
-	}
+        /*
+         * When SETUP_IOPOLL and SETUP_SQPOLL are both enabled, user
+         * space applications don't need to do io completion events
+         * polling again, they can rely on io_sq_thread to do polling
+         * work, which can reduce cpu usage and uring_lock contention.
+         */
+        if (ctx->flags & IORING_SETUP_IOPOLL &&
+            !(ctx->flags & IORING_SETUP_SQPOLL)) {
+            ret = io_iopoll_check(ctx, min_complete);
+        } else {
+            ret = io_cqring_wait(ctx, min_complete, sig, sigsz);
+        }
+    }
 
 out:
-percpu_ref_put(&ctx->refs);
+    percpu_ref_put(&ctx->refs);
 out_fput:
-fdput(f);
-return submitted ? submitted : ret;
+    fdput(f);
+    return submitted ? submitted : ret;
 }
+```
+
 io_iopoll_complete实现
 
+```c
 /*
-* Find and free completed poll iocbs
-  */
-  static void io_iopoll_complete(struct io_ring_ctx *ctx, unsigned int *nr_events,
-  struct list_head *done)
-  {
-  struct req_batch rb;
-  struct io_kiocb *req;
-  LIST_HEAD(again);
+ * Find and free completed poll iocbs
+ */
+static void io_iopoll_complete(struct io_ring_ctx *ctx, unsigned int *nr_events,
+                   struct list_head *done)
+{
+    struct req_batch rb;
+    struct io_kiocb *req;
+    LIST_HEAD(again);
 
-  /* order with ->result store in io_complete_rw_iopoll() */
-  smp_rmb();
+    /* order with ->result store in io_complete_rw_iopoll() */
+    smp_rmb();
 
-  io_init_req_batch(&rb);
-  while (!list_empty(done)) {
-  int cflags = 0;
+    io_init_req_batch(&rb);
+    while (!list_empty(done)) {
+        int cflags = 0;
 
-  	req = list_first_entry(done, struct io_kiocb, inflight_entry);
-  	if (READ_ONCE(req->result) == -EAGAIN) {
-  		req->result = 0;
-  		req->iopoll_completed = 0;
-  		list_move_tail(&req->inflight_entry, &again);
-  		continue;
-  	}
-  	list_del(&req->inflight_entry);
+        req = list_first_entry(done, struct io_kiocb, inflight_entry);
+        if (READ_ONCE(req->result) == -EAGAIN) {
+            req->result = 0;
+            req->iopoll_completed = 0;
+            list_move_tail(&req->inflight_entry, &again);
+            continue;
+        }
+        list_del(&req->inflight_entry);
 
-  	if (req->flags & REQ_F_BUFFER_SELECTED)
-  		cflags = io_put_rw_kbuf(req);
+        if (req->flags & REQ_F_BUFFER_SELECTED)
+            cflags = io_put_rw_kbuf(req);
 
-  	__io_cqring_fill_event(req, req->result, cflags);
-  	(*nr_events)++;
+        __io_cqring_fill_event(req, req->result, cflags);
+        (*nr_events)++;
 
-  	if (refcount_dec_and_test(&req->refs))
-  		io_req_free_batch(&rb, req);
-  }
+        if (refcount_dec_and_test(&req->refs))
+            io_req_free_batch(&rb, req);
+    }
 
-  io_commit_cqring(ctx);
-  if (ctx->flags & IORING_SETUP_SQPOLL)
-  io_cqring_ev_posted(ctx);
-  io_req_free_batch_finish(ctx, &rb);
+    io_commit_cqring(ctx);
+    if (ctx->flags & IORING_SETUP_SQPOLL)
+        io_cqring_ev_posted(ctx);
+    io_req_free_batch_finish(ctx, &rb);
 
-  if (!list_empty(&again))
-  io_iopoll_queue(&again);
-  }
+    if (!list_empty(&again))
+        io_iopoll_queue(&again);
+}
+```
+
   io_get_cqring实现
 
+```c
 static struct io_uring_cqe *io_get_cqring(struct io_ring_ctx *ctx)
 {
-struct io_rings *rings = ctx->rings;
-unsigned tail;
+    struct io_rings *rings = ctx->rings;
+    unsigned tail;
 
-	tail = ctx->cached_cq_tail;
-	/*
-	 * writes to the cq entry need to come after reading head; the
-	 * control dependency is enough as we're using WRITE_ONCE to
-	 * fill the cq entry
-	 */
-	if (tail - READ_ONCE(rings->cq.head) == rings->cq_ring_entries)
-		return NULL;
+    tail = ctx->cached_cq_tail;
+    /*
+     * writes to the cq entry need to come after reading head; the
+     * control dependency is enough as we're using WRITE_ONCE to
+     * fill the cq entry
+     */
+    if (tail - READ_ONCE(rings->cq.head) == rings->cq_ring_entries)
+        return NULL;
 
-	ctx->cached_cq_tail++;
-	return &rings->cqes[tail & ctx->cq_mask];
+    ctx->cached_cq_tail++;
+    return &rings->cqes[tail & ctx->cq_mask];
 }
+```
+
 IO收割
 来都来了，搞点事情吧，在我们提交IO的同时，使用同一个io_uring_enter系统调用就可以回收完成状态，这样的好处就是一次系统调用接口就完成了原本需要两次系统调用的工作，大大的减少了系统调用的次数，也就是减少了内核核外的切换，这是一个很明显的优化，内核与核外的切换极其耗时。
 
@@ -1274,124 +1346,132 @@ Fixed Files模式
 可以调用io_uring_register系统调用，使用IORING_REGISTER_FILES操作码，将一组file注册到内核，最终调用io_sqe_files_register，这样内核在注册阶段就批量完成文件的一些基本操作（对于这组文件填充相应的数据结构fixed_file_data，其中fixed_file_table是维护的file表。内核态下，如何获得文件描述符获取相关的信息呢，就需要通过fget，根据fd号获得指向文件的struct file），之后的再次批量IO时就不需要重复地进行此类基本信息设置（更具体地，例如对文件进行fget/fput操作）。如果需要进行IO操作的文件相对固定（比如数据库日志），这会节省一定量的IO时间。
 
 fixed_file_data结构
+
+```c
 struct fixed_file_data {
-struct fixed_file_table		*table;
-struct io_ring_ctx		*ctx;
+    struct fixed_file_table		*table;
+    struct io_ring_ctx		*ctx;
 
-	struct fixed_file_ref_node	*node;
-	struct percpu_ref		refs;
-	struct completion		done;
-	struct list_head		ref_list;
-	spinlock_t			lock;
+    struct fixed_file_ref_node	*node;
+    struct percpu_ref		refs;
+    struct completion		done;
+    struct list_head		ref_list;
+    spinlock_t			lock;
 };
+```
+
 io_sqe_files_register实现Fixed Files操作
+
+```c
 static int io_sqe_files_register(struct io_ring_ctx *ctx, void __user *arg,
-unsigned nr_args)
+                 unsigned nr_args)
 {
-__s32 __user *fds = (__s32 __user *) arg;
-unsigned nr_tables, i;
-struct file *file;
-int fd, ret = -ENOMEM;
-struct fixed_file_ref_node *ref_node;
-struct fixed_file_data *file_data;
+    __s32 __user *fds = (__s32 __user *) arg;
+    unsigned nr_tables, i;
+    struct file *file;
+    int fd, ret = -ENOMEM;
+    struct fixed_file_ref_node *ref_node;
+    struct fixed_file_data *file_data;
 
-	if (ctx->file_data)
-		return -EBUSY;
-	if (!nr_args)
-		return -EINVAL;
-	if (nr_args > IORING_MAX_FIXED_FILES)
-		return -EMFILE;
+    if (ctx->file_data)
+        return -EBUSY;
+    if (!nr_args)
+        return -EINVAL;
+    if (nr_args > IORING_MAX_FIXED_FILES)
+        return -EMFILE;
 
-	file_data = kzalloc(sizeof(*ctx->file_data), GFP_KERNEL);
-	if (!file_data)
-		return -ENOMEM;
-	file_data->ctx = ctx;
-	init_completion(&file_data->done);
-	INIT_LIST_HEAD(&file_data->ref_list);
-	spin_lock_init(&file_data->lock);
+    file_data = kzalloc(sizeof(*ctx->file_data), GFP_KERNEL);
+    if (!file_data)
+        return -ENOMEM;
+    file_data->ctx = ctx;
+    init_completion(&file_data->done);
+    INIT_LIST_HEAD(&file_data->ref_list);
+    spin_lock_init(&file_data->lock);
 
-	nr_tables = DIV_ROUND_UP(nr_args, IORING_MAX_FILES_TABLE);
-	file_data->table = kcalloc(nr_tables, sizeof(*file_data->table),
-				   GFP_KERNEL);
-	if (!file_data->table)
-		goto out_free;
+    nr_tables = DIV_ROUND_UP(nr_args, IORING_MAX_FILES_TABLE);
+    file_data->table = kcalloc(nr_tables, sizeof(*file_data->table),
+                   GFP_KERNEL);
+    if (!file_data->table)
+        goto out_free;
 
-	if (percpu_ref_init(&file_data->refs, io_file_ref_kill,
-				PERCPU_REF_ALLOW_REINIT, GFP_KERNEL))
-		goto out_free;
+    if (percpu_ref_init(&file_data->refs, io_file_ref_kill,
+                PERCPU_REF_ALLOW_REINIT, GFP_KERNEL))
+        goto out_free;
 
-	if (io_sqe_alloc_file_tables(file_data, nr_tables, nr_args))
-		goto out_ref;
-	ctx->file_data = file_data;
+    if (io_sqe_alloc_file_tables(file_data, nr_tables, nr_args))
+        goto out_ref;
+    ctx->file_data = file_data;
 
-	for (i = 0; i < nr_args; i++, ctx->nr_user_files++) {
-		struct fixed_file_table *table;
-		unsigned index;
+    for (i = 0; i < nr_args; i++, ctx->nr_user_files++) {
+        struct fixed_file_table *table;
+        unsigned index;
 
-		if (copy_from_user(&fd, &fds[i], sizeof(fd))) {
-			ret = -EFAULT;
-			goto out_fput;
-		}
-		/* allow sparse sets */
-		if (fd == -1)
-			continue;
+        if (copy_from_user(&fd, &fds[i], sizeof(fd))) {
+            ret = -EFAULT;
+            goto out_fput;
+        }
+        /* allow sparse sets */
+        if (fd == -1)
+            continue;
 
-		file = fget(fd);
-		ret = -EBADF;
-		if (!file)
-			goto out_fput;
+        file = fget(fd);
+        ret = -EBADF;
+        if (!file)
+            goto out_fput;
 
-		/*
-		 * Don't allow io_uring instances to be registered. If UNIX
-		 * isn't enabled, then this causes a reference cycle and this
-		 * instance can never get freed. If UNIX is enabled we'll
-		 * handle it just fine, but there's still no point in allowing
-		 * a ring fd as it doesn't support regular read/write anyway.
-		 */
-		if (file->f_op == &io_uring_fops) {
-			fput(file);
-			goto out_fput;
-		}
-		table = &file_data->table[i >> IORING_FILE_TABLE_SHIFT];
-		index = i & IORING_FILE_TABLE_MASK;
-		table->files[index] = file;
-	}
+        /*
+         * Don't allow io_uring instances to be registered. If UNIX
+         * isn't enabled, then this causes a reference cycle and this
+         * instance can never get freed. If UNIX is enabled we'll
+         * handle it just fine, but there's still no point in allowing
+         * a ring fd as it doesn't support regular read/write anyway.
+         */
+        if (file->f_op == &io_uring_fops) {
+            fput(file);
+            goto out_fput;
+        }
+        table = &file_data->table[i >> IORING_FILE_TABLE_SHIFT];
+        index = i & IORING_FILE_TABLE_MASK;
+        table->files[index] = file;
+    }
 
-	ret = io_sqe_files_scm(ctx);
-	if (ret) {
-		io_sqe_files_unregister(ctx);
-		return ret;
-	}
+    ret = io_sqe_files_scm(ctx);
+    if (ret) {
+        io_sqe_files_unregister(ctx);
+        return ret;
+    }
 
-	ref_node = alloc_fixed_file_ref_node(ctx);
-	if (IS_ERR(ref_node)) {
-		io_sqe_files_unregister(ctx);
-		return PTR_ERR(ref_node);
-	}
+    ref_node = alloc_fixed_file_ref_node(ctx);
+    if (IS_ERR(ref_node)) {
+        io_sqe_files_unregister(ctx);
+        return PTR_ERR(ref_node);
+    }
 
-	file_data->node = ref_node;
-	spin_lock(&file_data->lock);
-	list_add_tail(&ref_node->node, &file_data->ref_list);
-	spin_unlock(&file_data->lock);
-	percpu_ref_get(&file_data->refs);
-	return ret;
+    file_data->node = ref_node;
+    spin_lock(&file_data->lock);
+    list_add_tail(&ref_node->node, &file_data->ref_list);
+    spin_unlock(&file_data->lock);
+    percpu_ref_get(&file_data->refs);
+    return ret;
 out_fput:
-for (i = 0; i < ctx->nr_user_files; i++) {
-file = io_file_from_index(ctx, i);
-if (file)
-fput(file);
-}
-for (i = 0; i < nr_tables; i++)
-kfree(file_data->table[i].files);
-ctx->nr_user_files = 0;
+    for (i = 0; i < ctx->nr_user_files; i++) {
+        file = io_file_from_index(ctx, i);
+        if (file)
+            fput(file);
+    }
+    for (i = 0; i < nr_tables; i++)
+        kfree(file_data->table[i].files);
+    ctx->nr_user_files = 0;
 out_ref:
-percpu_ref_exit(&file_data->refs);
+    percpu_ref_exit(&file_data->refs);
 out_free:
-kfree(file_data->table);
-kfree(file_data);
-ctx->file_data = NULL;
-return ret;
+    kfree(file_data->table);
+    kfree(file_data);
+    ctx->file_data = NULL;
+    return ret;
 }
+```
+
 Fixed Buffers模式
 优化思想
 优化思想也是将非关键逻辑上提至循环外，简化关键路径。
@@ -1400,150 +1480,158 @@ Fixed Buffers模式
 如果应用提交到内核的虚拟内存地址是固定的，那么可以提前完成虚拟地址到物理pages的映射，将这个并不是每次都要做的非关键路径从关键的IO 路径中剥离，避免每次I/O都进行转换，从而优化性能。可以在io_uring_setup之后，调用io_uring_register，使用IORING_REGISTER_BUFFERS 操作码，将一组buffer注册到内核（参数是一个指向iovec的数组，表示这些地址需要map到内核），最终调用io_sqe_buffer_register，这样内核在注册阶段就批量完成buffer的一些基本操作（减小get_user_pages、put_page开销，提前使用get_user_pages来获得userspace虚拟地址对应的物理pages，初始化在io_ring_ctx上下文中用于管理用户态buffer的io_mapped_ubuf数据结构，map/unmap，传递IOV的地址和长度等），之后的再次批量IO时就不需要重复地进行此类内存拷贝和基础信息检测。在操作IO的时，如果需要进行IO操作的buffer相对固定，提交的虚拟地址曾经被注册过，那么可以使用带FIXED系列的opcode（IORING_OP_READ_FIXED/IORING_OP_WRITE_FIXED）IO，可以看到底层调用链：io_issue_sqe->io_read->io_import_iovec->__io_import_iovec->io_import_fixed，会直接使用已经完成的“成果”，如此就免去了虚拟地址到pages的转换，这会节省一定量的IO时间。
 
 io_mapped_ubuf结构
+
+```c
 struct io_mapped_ubuf {
-u64		ubuf;
-size_t		len;
-struct		bio_vec *bvec;
-unsigned int	nr_bvecs;
-unsigned long	acct_pages;
+    u64		ubuf;
+    size_t		len;
+    struct		bio_vec *bvec;
+    unsigned int	nr_bvecs;
+    unsigned long	acct_pages;
 };
+```
+
 io_sqe_buffer_register实现Fixed Buffers操作
+
+```c
 static int io_sqe_buffer_register(struct io_ring_ctx *ctx, void __user *arg,
-unsigned nr_args)
+                  unsigned nr_args)
 {
-struct vm_area_struct **vmas = NULL;
-struct page **pages = NULL;
-struct page *last_hpage = NULL;
-int i, j, got_pages = 0;
-int ret = -EINVAL;
+    struct vm_area_struct **vmas = NULL;
+    struct page **pages = NULL;
+    struct page *last_hpage = NULL;
+    int i, j, got_pages = 0;
+    int ret = -EINVAL;
 
-	if (ctx->user_bufs)
-		return -EBUSY;
-	if (!nr_args || nr_args > UIO_MAXIOV)
-		return -EINVAL;
+    if (ctx->user_bufs)
+        return -EBUSY;
+    if (!nr_args || nr_args > UIO_MAXIOV)
+        return -EINVAL;
 
-	ctx->user_bufs = kcalloc(nr_args, sizeof(struct io_mapped_ubuf),
-					GFP_KERNEL);
-	if (!ctx->user_bufs)
-		return -ENOMEM;
+    ctx->user_bufs = kcalloc(nr_args, sizeof(struct io_mapped_ubuf),
+                    GFP_KERNEL);
+    if (!ctx->user_bufs)
+        return -ENOMEM;
 
-	for (i = 0; i < nr_args; i++) {
-		struct io_mapped_ubuf *imu = &ctx->user_bufs[i];
-		unsigned long off, start, end, ubuf;
-		int pret, nr_pages;
-		struct iovec iov;
-		size_t size;
+    for (i = 0; i < nr_args; i++) {
+        struct io_mapped_ubuf *imu = &ctx->user_bufs[i];
+        unsigned long off, start, end, ubuf;
+        int pret, nr_pages;
+        struct iovec iov;
+        size_t size;
 
-		ret = io_copy_iov(ctx, &iov, arg, i);
-		if (ret)
-			goto err;
+        ret = io_copy_iov(ctx, &iov, arg, i);
+        if (ret)
+            goto err;
 
-		/*
-		 * Don't impose further limits on the size and buffer
-		 * constraints here, we'll -EINVAL later when IO is
-		 * submitted if they are wrong.
-		 */
-		ret = -EFAULT;
-		if (!iov.iov_base || !iov.iov_len)
-			goto err;
+        /*
+         * Don't impose further limits on the size and buffer
+         * constraints here, we'll -EINVAL later when IO is
+         * submitted if they are wrong.
+         */
+        ret = -EFAULT;
+        if (!iov.iov_base || !iov.iov_len)
+            goto err;
 
-		/* arbitrary limit, but we need something */
-		if (iov.iov_len > SZ_1G)
-			goto err;
+        /* arbitrary limit, but we need something */
+        if (iov.iov_len > SZ_1G)
+            goto err;
 
-		ubuf = (unsigned long) iov.iov_base;
-		end = (ubuf + iov.iov_len + PAGE_SIZE - 1) >> PAGE_SHIFT;
-		start = ubuf >> PAGE_SHIFT;
-		nr_pages = end - start;
+        ubuf = (unsigned long) iov.iov_base;
+        end = (ubuf + iov.iov_len + PAGE_SIZE - 1) >> PAGE_SHIFT;
+        start = ubuf >> PAGE_SHIFT;
+        nr_pages = end - start;
 
-		ret = 0;
-		if (!pages || nr_pages > got_pages) {
-			kvfree(vmas);
-			kvfree(pages);
-			pages = kvmalloc_array(nr_pages, sizeof(struct page *),
-						GFP_KERNEL);
-			vmas = kvmalloc_array(nr_pages,
-					sizeof(struct vm_area_struct *),
-					GFP_KERNEL);
-			if (!pages || !vmas) {
-				ret = -ENOMEM;
-				goto err;
-			}
-			got_pages = nr_pages;
-		}
+        ret = 0;
+        if (!pages || nr_pages > got_pages) {
+            kvfree(vmas);
+            kvfree(pages);
+            pages = kvmalloc_array(nr_pages, sizeof(struct page *),
+                        GFP_KERNEL);
+            vmas = kvmalloc_array(nr_pages,
+                    sizeof(struct vm_area_struct *),
+                    GFP_KERNEL);
+            if (!pages || !vmas) {
+                ret = -ENOMEM;
+                goto err;
+            }
+            got_pages = nr_pages;
+        }
 
-		imu->bvec = kvmalloc_array(nr_pages, sizeof(struct bio_vec),
-						GFP_KERNEL);
-		ret = -ENOMEM;
-		if (!imu->bvec)
-			goto err;
+        imu->bvec = kvmalloc_array(nr_pages, sizeof(struct bio_vec),
+                        GFP_KERNEL);
+        ret = -ENOMEM;
+        if (!imu->bvec)
+            goto err;
 
-		ret = 0;
-		mmap_read_lock(current->mm);
-		pret = pin_user_pages(ubuf, nr_pages,
-				      FOLL_WRITE | FOLL_LONGTERM,
-				      pages, vmas);
-		if (pret == nr_pages) {
-			/* don't support file backed memory */
-			for (j = 0; j < nr_pages; j++) {
-				struct vm_area_struct *vma = vmas[j];
+        ret = 0;
+        mmap_read_lock(current->mm);
+        pret = pin_user_pages(ubuf, nr_pages,
+                      FOLL_WRITE | FOLL_LONGTERM,
+                      pages, vmas);
+        if (pret == nr_pages) {
+            /* don't support file backed memory */
+            for (j = 0; j < nr_pages; j++) {
+                struct vm_area_struct *vma = vmas[j];
 
-				if (vma->vm_file &&
-				    !is_file_hugepages(vma->vm_file)) {
-					ret = -EOPNOTSUPP;
-					break;
-				}
-			}
-		} else {
-			ret = pret < 0 ? pret : -EFAULT;
-		}
-		mmap_read_unlock(current->mm);
-		if (ret) {
-			/*
-			 * if we did partial map, or found file backed vmas,
-			 * release any pages we did get
-			 */
-			if (pret > 0)
-				unpin_user_pages(pages, pret);
-			kvfree(imu->bvec);
-			goto err;
-		}
+                if (vma->vm_file &&
+                    !is_file_hugepages(vma->vm_file)) {
+                    ret = -EOPNOTSUPP;
+                    break;
+                }
+            }
+        } else {
+            ret = pret < 0 ? pret : -EFAULT;
+        }
+        mmap_read_unlock(current->mm);
+        if (ret) {
+            /*
+             * if we did partial map, or found file backed vmas,
+             * release any pages we did get
+             */
+            if (pret > 0)
+                unpin_user_pages(pages, pret);
+            kvfree(imu->bvec);
+            goto err;
+        }
 
-		ret = io_buffer_account_pin(ctx, pages, pret, imu, &last_hpage);
-		if (ret) {
-			unpin_user_pages(pages, pret);
-			kvfree(imu->bvec);
-			goto err;
-		}
+        ret = io_buffer_account_pin(ctx, pages, pret, imu, &last_hpage);
+        if (ret) {
+            unpin_user_pages(pages, pret);
+            kvfree(imu->bvec);
+            goto err;
+        }
 
-		off = ubuf & ~PAGE_MASK;
-		size = iov.iov_len;
-		for (j = 0; j < nr_pages; j++) {
-			size_t vec_len;
+        off = ubuf & ~PAGE_MASK;
+        size = iov.iov_len;
+        for (j = 0; j < nr_pages; j++) {
+            size_t vec_len;
 
-			vec_len = min_t(size_t, size, PAGE_SIZE - off);
-			imu->bvec[j].bv_page = pages[j];
-			imu->bvec[j].bv_len = vec_len;
-			imu->bvec[j].bv_offset = off;
-			off = 0;
-			size -= vec_len;
-		}
-		/* store original address for later verification */
-		imu->ubuf = ubuf;
-		imu->len = iov.iov_len;
-		imu->nr_bvecs = nr_pages;
+            vec_len = min_t(size_t, size, PAGE_SIZE - off);
+            imu->bvec[j].bv_page = pages[j];
+            imu->bvec[j].bv_len = vec_len;
+            imu->bvec[j].bv_offset = off;
+            off = 0;
+            size -= vec_len;
+        }
+        /* store original address for later verification */
+        imu->ubuf = ubuf;
+        imu->len = iov.iov_len;
+        imu->nr_bvecs = nr_pages;
 
-		ctx->nr_user_bufs++;
-	}
-	kvfree(pages);
-	kvfree(vmas);
-	return 0;
+        ctx->nr_user_bufs++;
+    }
+    kvfree(pages);
+    kvfree(vmas);
+    return 0;
 err:
-kvfree(pages);
-kvfree(vmas);
-io_sqe_buffer_unregister(ctx);
-return ret;
+    kvfree(pages);
+    kvfree(vmas);
+    io_sqe_buffer_unregister(ctx);
+    return ret;
 }
+```
+
 Polled IO模式
 优化思想
 将较多的CPU时间放到重要的事情上，全速完成关键路径。
@@ -1555,233 +1643,251 @@ Polled IO模式
 优化实现
 io_uring_enter通过正确设置IORING_ENTER_GETEVENTS，IORING_SETUP_IOPOLL等flag（如下代码设置IORING_SETUP_IOPOLL并且不设置IORING_SETUP_SQPOLL，即没有使用SQ线程）调用io_iopoll_check。
 
+```c
 SYSCALL_DEFINE6(io_uring_enter, unsigned int, fd, u32, to_submit,
-u32, min_complete, u32, flags, const sigset_t __user *, sig,
-size_t, sigsz)
+        u32, min_complete, u32, flags, const sigset_t __user *, sig,
+        size_t, sigsz)
 {
-struct io_ring_ctx *ctx;
-long ret = -EBADF;
-int submitted = 0;
-struct fd f;
+    struct io_ring_ctx *ctx;
+    long ret = -EBADF;
+    int submitted = 0;
+    struct fd f;
 
-	io_run_task_work();
+    io_run_task_work();
 
-	if (flags & ~(IORING_ENTER_GETEVENTS | IORING_ENTER_SQ_WAKEUP |
-			IORING_ENTER_SQ_WAIT))
-		return -EINVAL;
+    if (flags & ~(IORING_ENTER_GETEVENTS | IORING_ENTER_SQ_WAKEUP |
+            IORING_ENTER_SQ_WAIT))
+        return -EINVAL;
 
-	f = fdget(fd);
-	if (!f.file)
-		return -EBADF;
+    f = fdget(fd);
+    if (!f.file)
+        return -EBADF;
 
-	ret = -EOPNOTSUPP;
-	if (f.file->f_op != &io_uring_fops)
-		goto out_fput;
+    ret = -EOPNOTSUPP;
+    if (f.file->f_op != &io_uring_fops)
+        goto out_fput;
 
-	ret = -ENXIO;
-	ctx = f.file->private_data;
-	if (!percpu_ref_tryget(&ctx->refs))
-		goto out_fput;
+    ret = -ENXIO;
+    ctx = f.file->private_data;
+    if (!percpu_ref_tryget(&ctx->refs))
+        goto out_fput;
 
-	ret = -EBADFD;
-	if (ctx->flags & IORING_SETUP_R_DISABLED)
-		goto out;
+    ret = -EBADFD;
+    if (ctx->flags & IORING_SETUP_R_DISABLED)
+        goto out;
 
-	/*
-	 * For SQ polling, the thread will do all submissions and completions.
-	 * Just return the requested submit count, and wake the thread if
-	 * we were asked to.
-	 */
-	ret = 0;
-	if (ctx->flags & IORING_SETUP_SQPOLL) {
-		if (!list_empty_careful(&ctx->cq_overflow_list))
-			io_cqring_overflow_flush(ctx, false, NULL, NULL);
-		if (flags & IORING_ENTER_SQ_WAKEUP)
-			wake_up(&ctx->sq_data->wait);
-		if (flags & IORING_ENTER_SQ_WAIT)
-			io_sqpoll_wait_sq(ctx);
-		submitted = to_submit;
-	} else if (to_submit) {
-		ret = io_uring_add_task_file(ctx, f.file);
-		if (unlikely(ret))
-			goto out;
-		mutex_lock(&ctx->uring_lock);
-		submitted = io_submit_sqes(ctx, to_submit);
-		mutex_unlock(&ctx->uring_lock);
+    /*
+     * For SQ polling, the thread will do all submissions and completions.
+     * Just return the requested submit count, and wake the thread if
+     * we were asked to.
+     */
+    ret = 0;
+    if (ctx->flags & IORING_SETUP_SQPOLL) {
+        if (!list_empty_careful(&ctx->cq_overflow_list))
+            io_cqring_overflow_flush(ctx, false, NULL, NULL);
+        if (flags & IORING_ENTER_SQ_WAKEUP)
+            wake_up(&ctx->sq_data->wait);
+        if (flags & IORING_ENTER_SQ_WAIT)
+            io_sqpoll_wait_sq(ctx);
+        submitted = to_submit;
+    } else if (to_submit) {
+        ret = io_uring_add_task_file(ctx, f.file);
+        if (unlikely(ret))
+            goto out;
+        mutex_lock(&ctx->uring_lock);
+        submitted = io_submit_sqes(ctx, to_submit);
+        mutex_unlock(&ctx->uring_lock);
 
-		if (submitted != to_submit)
-			goto out;
-	}
-	if (flags & IORING_ENTER_GETEVENTS) {
-		min_complete = min(min_complete, ctx->cq_entries);
+        if (submitted != to_submit)
+            goto out;
+    }
+    if (flags & IORING_ENTER_GETEVENTS) {
+        min_complete = min(min_complete, ctx->cq_entries);
 
-		/*
-		 * When SETUP_IOPOLL and SETUP_SQPOLL are both enabled, user
-		 * space applications don't need to do io completion events
-		 * polling again, they can rely on io_sq_thread to do polling
-		 * work, which can reduce cpu usage and uring_lock contention.
-		 */
-		if (ctx->flags & IORING_SETUP_IOPOLL &&
-		    !(ctx->flags & IORING_SETUP_SQPOLL)) {
-			ret = io_iopoll_check(ctx, min_complete);
-		} else {
-			ret = io_cqring_wait(ctx, min_complete, sig, sigsz);
-		}
-	}
+        /*
+         * When SETUP_IOPOLL and SETUP_SQPOLL are both enabled, user
+         * space applications don't need to do io completion events
+         * polling again, they can rely on io_sq_thread to do polling
+         * work, which can reduce cpu usage and uring_lock contention.
+         */
+        if (ctx->flags & IORING_SETUP_IOPOLL &&
+            !(ctx->flags & IORING_SETUP_SQPOLL)) {
+            ret = io_iopoll_check(ctx, min_complete);
+        } else {
+            ret = io_cqring_wait(ctx, min_complete, sig, sigsz);
+        }
+    }
 
 out:
-percpu_ref_put(&ctx->refs);
+    percpu_ref_put(&ctx->refs);
 out_fput:
-fdput(f);
-return submitted ? submitted : ret;
+    fdput(f);
+    return submitted ? submitted : ret;
 }
+```
+
 io_iopoll_check开始poll核外程序可以不停的轮询需要的完成事件数量min_complete，循环内主要调用io_iopoll_getevents。
 
+```c
 static int io_iopoll_check(struct io_ring_ctx *ctx, long min)
 {
-unsigned int nr_events = 0;
-int iters = 0, ret = 0;
+    unsigned int nr_events = 0;
+    int iters = 0, ret = 0;
 
-	/*
-	 * We disallow the app entering submit/complete with polling, but we
-	 * still need to lock the ring to prevent racing with polled issue
-	 * that got punted to a workqueue.
-	 */
-	mutex_lock(&ctx->uring_lock);
-	do {
-		/*
-		 * Don't enter poll loop if we already have events pending.
-		 * If we do, we can potentially be spinning for commands that
-		 * already triggered a CQE (eg in error).
-		 */
-		if (io_cqring_events(ctx, false))
-			break;
+    /*
+     * We disallow the app entering submit/complete with polling, but we
+     * still need to lock the ring to prevent racing with polled issue
+     * that got punted to a workqueue.
+     */
+    mutex_lock(&ctx->uring_lock);
+    do {
+        /*
+         * Don't enter poll loop if we already have events pending.
+         * If we do, we can potentially be spinning for commands that
+         * already triggered a CQE (eg in error).
+         */
+        if (io_cqring_events(ctx, false))
+            break;
 
-		/*
-		 * If a submit got punted to a workqueue, we can have the
-		 * application entering polling for a command before it gets
-		 * issued. That app will hold the uring_lock for the duration
-		 * of the poll right here, so we need to take a breather every
-		 * now and then to ensure that the issue has a chance to add
-		 * the poll to the issued list. Otherwise we can spin here
-		 * forever, while the workqueue is stuck trying to acquire the
-		 * very same mutex.
-		 */
-		if (!(++iters & 7)) {
-			mutex_unlock(&ctx->uring_lock);
-			io_run_task_work();
-			mutex_lock(&ctx->uring_lock);
-		}
+        /*
+         * If a submit got punted to a workqueue, we can have the
+         * application entering polling for a command before it gets
+         * issued. That app will hold the uring_lock for the duration
+         * of the poll right here, so we need to take a breather every
+         * now and then to ensure that the issue has a chance to add
+         * the poll to the issued list. Otherwise we can spin here
+         * forever, while the workqueue is stuck trying to acquire the
+         * very same mutex.
+         */
+        if (!(++iters & 7)) {
+            mutex_unlock(&ctx->uring_lock);
+            io_run_task_work();
+            mutex_lock(&ctx->uring_lock);
+        }
 
-		ret = io_iopoll_getevents(ctx, &nr_events, min);
-		if (ret <= 0)
-			break;
-		ret = 0;
-	} while (min && !nr_events && !need_resched());
+        ret = io_iopoll_getevents(ctx, &nr_events, min);
+        if (ret <= 0)
+            break;
+        ret = 0;
+    } while (min && !nr_events && !need_resched());
 
-	mutex_unlock(&ctx->uring_lock);
-	return ret;
+    mutex_unlock(&ctx->uring_lock);
+    return ret;
 }
+```
+
 io_iopoll_getevents调用io_do_iopoll。
 
+```c
 /*
-* Poll for a minimum of 'min' events. Note that if min == 0 we consider that a
-* non-spinning poll check - we'll still enter the driver poll loop, but only
-* as a non-spinning completion check.
-  */
-  static int io_iopoll_getevents(struct io_ring_ctx *ctx, unsigned int *nr_events,
-  long min)
-  {
-  while (!list_empty(&ctx->iopoll_list) && !need_resched()) {
-  int ret;
+ * Poll for a minimum of 'min' events. Note that if min == 0 we consider that a
+ * non-spinning poll check - we'll still enter the driver poll loop, but only
+ * as a non-spinning completion check.
+ */
+static int io_iopoll_getevents(struct io_ring_ctx *ctx, unsigned int *nr_events,
+                long min)
+{
+    while (!list_empty(&ctx->iopoll_list) && !need_resched()) {
+        int ret;
 
-  	ret = io_do_iopoll(ctx, nr_events, min);
-  	if (ret < 0)
-  		return ret;
-  	if (*nr_events >= min)
-  		return 0;
-  }
+        ret = io_do_iopoll(ctx, nr_events, min);
+        if (ret < 0)
+            return ret;
+        if (*nr_events >= min)
+            return 0;
+    }
 
-  return 1;
-  }
+    return 1;
+}
+```
+
   io_do_iopoll中的kiocb->ki_filp->f_op->iopoll，即blkdev_iopoll，不断地轮询探测确认提交给Block层的请求的完成状态，直到足够数量的IO完成。
 
+```c
 static int io_do_iopoll(struct io_ring_ctx *ctx, unsigned int *nr_events,
-long min)
+            long min)
 {
-struct io_kiocb *req, *tmp;
-LIST_HEAD(done);
-bool spin;
-int ret;
+    struct io_kiocb *req, *tmp;
+    LIST_HEAD(done);
+    bool spin;
+    int ret;
 
-	/*
-	 * Only spin for completions if we don't have multiple devices hanging
-	 * off our complete list, and we're under the requested amount.
-	 */
-	spin = !ctx->poll_multi_file && *nr_events < min;
+    /*
+     * Only spin for completions if we don't have multiple devices hanging
+     * off our complete list, and we're under the requested amount.
+     */
+    spin = !ctx->poll_multi_file && *nr_events < min;
 
-	ret = 0;
-	list_for_each_entry_safe(req, tmp, &ctx->iopoll_list, inflight_entry) {
-		struct kiocb *kiocb = &req->rw.kiocb;
+    ret = 0;
+    list_for_each_entry_safe(req, tmp, &ctx->iopoll_list, inflight_entry) {
+        struct kiocb *kiocb = &req->rw.kiocb;
 
-		/*
-		 * Move completed and retryable entries to our local lists.
-		 * If we find a request that requires polling, break out
-		 * and complete those lists first, if we have entries there.
-		 */
-		if (READ_ONCE(req->iopoll_completed)) {
-			list_move_tail(&req->inflight_entry, &done);
-			continue;
-		}
-		if (!list_empty(&done))
-			break;
+        /*
+         * Move completed and retryable entries to our local lists.
+         * If we find a request that requires polling, break out
+         * and complete those lists first, if we have entries there.
+         */
+        if (READ_ONCE(req->iopoll_completed)) {
+            list_move_tail(&req->inflight_entry, &done);
+            continue;
+        }
+        if (!list_empty(&done))
+            break;
 
-		ret = kiocb->ki_filp->f_op->iopoll(kiocb, spin);
-		if (ret < 0)
-			break;
+        ret = kiocb->ki_filp->f_op->iopoll(kiocb, spin);
+        if (ret < 0)
+            break;
 
-		/* iopoll may have completed current req */
-		if (READ_ONCE(req->iopoll_completed))
-			list_move_tail(&req->inflight_entry, &done);
+        /* iopoll may have completed current req */
+        if (READ_ONCE(req->iopoll_completed))
+            list_move_tail(&req->inflight_entry, &done);
 
-		if (ret && spin)
-			spin = false;
-		ret = 0;
-	}
+        if (ret && spin)
+            spin = false;
+        ret = 0;
+    }
 
-	if (!list_empty(&done))
-		io_iopoll_complete(ctx, nr_events, &done);
+    if (!list_empty(&done))
+        io_iopoll_complete(ctx, nr_events, &done);
 
-	return ret;
+    return ret;
 }
+```
+
 块设备层相关file_operations。
 
+```c
 const struct file_operations def_blk_fops = {
-.open		= blkdev_open,
-.release	= blkdev_close,
-.llseek		= block_llseek,
-.read_iter	= blkdev_read_iter,
-.write_iter	= blkdev_write_iter,
-.iopoll		= blkdev_iopoll,
-.mmap		= generic_file_mmap,
-.fsync		= blkdev_fsync,
-.unlocked_ioctl	= block_ioctl,
+    .open		= blkdev_open,
+    .release	= blkdev_close,
+    .llseek		= block_llseek,
+    .read_iter	= blkdev_read_iter,
+    .write_iter	= blkdev_write_iter,
+    .iopoll		= blkdev_iopoll,
+    .mmap		= generic_file_mmap,
+    .fsync		= blkdev_fsync,
+    .unlocked_ioctl	= block_ioctl,
 #ifdef CONFIG_COMPAT
-.compat_ioctl	= compat_blkdev_ioctl,
+    .compat_ioctl	= compat_blkdev_ioctl,
 #endif
-.splice_read	= generic_file_splice_read,
-.splice_write	= iter_file_splice_write,
-.fallocate	= blkdev_fallocate,
+    .splice_read	= generic_file_splice_read,
+    .splice_write	= iter_file_splice_write,
+    .fallocate	= blkdev_fallocate,
 };
+```
+
 当使用POLL IO时，大多数CPU时间花费在blkdev_iopoll上。即全速完成关键路径。
 
+```c
 static int blkdev_iopoll(struct kiocb *kiocb, bool wait)
 {
-struct block_device *bdev = I_BDEV(kiocb->ki_filp->f_mapping->host);
-struct request_queue *q = bdev_get_queue(bdev);
+    struct block_device *bdev = I_BDEV(kiocb->ki_filp->f_mapping->host);
+    struct request_queue *q = bdev_get_queue(bdev);
 
-	return blk_poll(q, READ_ONCE(kiocb->ki_cookie), wait);
+    return blk_poll(q, READ_ONCE(kiocb->ki_cookie), wait);
 }
+```
+
 Kernel Side Polling
 IORING_SETUP_SQPOLL，当前应用更新SQ并填充一个新的SQE，内核线程sq_thread会自动完成提交，这样应用无需每次调用io_uring_enter系统调用来提交IO。应用可通过IORING_SETUP_SQ_AFF和sq_thread_cpu绑定特定的CPU。
 
@@ -1796,67 +1902,73 @@ io_uring用户态库liburing
 核心数据结构
 liburing中，核心的结构有io_uring、io_uring_sq、io_uring_cq
 
+```c
 /*
-* Library interface to io_uring
-  */
-  struct io_uring_sq {
-  unsigned *khead;
-  unsigned *ktail;
-  unsigned *kring_mask;
-  unsigned *kring_entries;
-  unsigned *kflags;
-  unsigned *kdropped;
-  unsigned *array;
-  struct io_uring_sqe *sqes;
+ * Library interface to io_uring
+ */
+struct io_uring_sq {
+    unsigned *khead;
+    unsigned *ktail;
+    unsigned *kring_mask;
+    unsigned *kring_entries;
+    unsigned *kflags;
+    unsigned *kdropped;
+    unsigned *array;
+    struct io_uring_sqe *sqes;
 
-  unsigned sqe_head;
-  unsigned sqe_tail;
+    unsigned sqe_head;
+    unsigned sqe_tail;
 
-  size_t ring_sz;
-  };
+    size_t ring_sz;
+};
 
 struct io_uring_cq {
-unsigned *khead;
-unsigned *ktail;
-unsigned *kring_mask;
-unsigned *kring_entries;
-unsigned *koverflow;
-struct io_uring_cqe *cqes;
+    unsigned *khead;
+    unsigned *ktail;
+    unsigned *kring_mask;
+    unsigned *kring_entries;
+    unsigned *koverflow;
+    struct io_uring_cqe *cqes;
 
-	size_t ring_sz;
+    size_t ring_sz;
 };
 
 struct io_uring {
-struct io_uring_sq sq;
-struct io_uring_cq cq;
-int ring_fd;
+    struct io_uring_sq sq;
+    struct io_uring_cq cq;
+    int ring_fd;
 };
+```
+
 核心接口
 相关接口在头文件linux/tools/io_uring/liburing.h，如果是通过标准方式安装的liburing，则在/usr/include/下。
 
+```c
 /*
-* System calls
-  */
-  extern int io_uring_setup(unsigned entries, struct io_uring_params *p);
-  extern int io_uring_enter(int fd, unsigned to_submit,
-  unsigned min_complete, unsigned flags, sigset_t *sig);
-  extern int io_uring_register(int fd, unsigned int opcode, void *arg,
-  unsigned int nr_args);
+ * System calls
+ */
+extern int io_uring_setup(unsigned entries, struct io_uring_params *p);
+extern int io_uring_enter(int fd, unsigned to_submit,
+    unsigned min_complete, unsigned flags, sigset_t *sig);
+extern int io_uring_register(int fd, unsigned int opcode, void *arg,
+    unsigned int nr_args);
 
 /*
-* Library interface
-  */
-  extern int io_uring_queue_init(unsigned entries, struct io_uring *ring,
-  unsigned flags);
-  extern int io_uring_queue_mmap(int fd, struct io_uring_params *p,
-  struct io_uring *ring);
-  extern void io_uring_queue_exit(struct io_uring *ring);
-  extern int io_uring_peek_cqe(struct io_uring *ring,
-  struct io_uring_cqe **cqe_ptr);
-  extern int io_uring_wait_cqe(struct io_uring *ring,
-  struct io_uring_cqe **cqe_ptr);
-  extern int io_uring_submit(struct io_uring *ring);
-  extern struct io_uring_sqe *io_uring_get_sqe(struct io_uring *ring);
+ * Library interface
+ */
+extern int io_uring_queue_init(unsigned entries, struct io_uring *ring,
+    unsigned flags);
+extern int io_uring_queue_mmap(int fd, struct io_uring_params *p,
+    struct io_uring *ring);
+extern void io_uring_queue_exit(struct io_uring *ring);
+extern int io_uring_peek_cqe(struct io_uring *ring,
+    struct io_uring_cqe **cqe_ptr);
+extern int io_uring_wait_cqe(struct io_uring *ring,
+    struct io_uring_cqe **cqe_ptr);
+extern int io_uring_submit(struct io_uring *ring);
+extern struct io_uring_sqe *io_uring_get_sqe(struct io_uring *ring);
+```
+
   主要流程
   使用io_uring_queue_init，完成io_uring相关结构的初始化。在这个函数的实现中，会调用多个mmap来初始化一些内存。
   初始化完成之后，为了提交IO请求，需要获取里面queue的一个项，使用io_uring_get_sqe。
@@ -1867,98 +1979,108 @@ int ring_fd;
   核心实现
   io_uring_queue_init的实现，前文已略有提及。其中的操作主要就是io_uring_setup和io_uring_queue_mmap，io_uring_setup前文已解析过，这里主要看io_uring_queue_mmap。
 
+```c
 /*
-* Returns -1 on error, or zero on success. On success, 'ring'
-* contains the necessary information to read/write to the rings.
-  */
-  int io_uring_queue_init(unsigned entries, struct io_uring *ring, unsigned flags)
-  {
-  struct io_uring_params p;
-  int fd, ret;
+ * Returns -1 on error, or zero on success. On success, 'ring'
+ * contains the necessary information to read/write to the rings.
+ */
+int io_uring_queue_init(unsigned entries, struct io_uring *ring, unsigned flags)
+{
+    struct io_uring_params p;
+    int fd, ret;
 
-  memset(&p, 0, sizeof(p));
-  p.flags = flags;
+    memset(&p, 0, sizeof(p));
+    p.flags = flags;
 
-  fd = io_uring_setup(entries, &p);
-  if (fd < 0)
-  return fd;
+    fd = io_uring_setup(entries, &p);
+    if (fd < 0)
+        return fd;
 
-  ret = io_uring_queue_mmap(fd, &p, ring);
-  if (ret)
-  close(fd);
+    ret = io_uring_queue_mmap(fd, &p, ring);
+    if (ret)
+        close(fd);
 
-  return ret;
-  }
+    return ret;
+}
+```
+
   io_uring_queue_mmap初始化io_uring结构，然后主要调用io_uring_mmap。
 
+```c
 /*
-* For users that want to specify sq_thread_cpu or sq_thread_idle, this
-* interface is a convenient helper for mmap()ing the rings.
-* Returns -1 on error, or zero on success.  On success, 'ring'
-* contains the necessary information to read/write to the rings.
-  */
-  int io_uring_queue_mmap(int fd, struct io_uring_params *p, struct io_uring *ring)
-  {
-  int ret;
+ * For users that want to specify sq_thread_cpu or sq_thread_idle, this
+ * interface is a convenient helper for mmap()ing the rings.
+ * Returns -1 on error, or zero on success.  On success, 'ring'
+ * contains the necessary information to read/write to the rings.
+ */
+int io_uring_queue_mmap(int fd, struct io_uring_params *p, struct io_uring *ring)
+{
+    int ret;
 
-  memset(ring, 0, sizeof(*ring));
-  ret = io_uring_mmap(fd, p, &ring->sq, &ring->cq);
-  if (!ret)
-  ring->ring_fd = fd;
-  return ret;
-  }
+    memset(ring, 0, sizeof(*ring));
+    ret = io_uring_mmap(fd, p, &ring->sq, &ring->cq);
+    if (!ret)
+        ring->ring_fd = fd;
+    return ret;
+}
+```
+
   io_uring_mmap初始化io_uring_sq结构和io_uring_cq结构的内存，另外还会分配一个io_uring_sqe结构的数组。
 
+```c
 static int io_uring_mmap(int fd, struct io_uring_params *p,
-struct io_uring_sq *sq, struct io_uring_cq *cq)
+             struct io_uring_sq *sq, struct io_uring_cq *cq)
 {
-size_t size;
-void *ptr;
-int ret;
+    size_t size;
+    void *ptr;
+    int ret;
 
-	sq->ring_sz = p->sq_off.array + p->sq_entries * sizeof(unsigned);
-	ptr = mmap(0, sq->ring_sz, PROT_READ | PROT_WRITE,
-			MAP_SHARED | MAP_POPULATE, fd, IORING_OFF_SQ_RING);
-	if (ptr == MAP_FAILED)
-		return -errno;
-	sq->khead = ptr + p->sq_off.head;
-	sq->ktail = ptr + p->sq_off.tail;
-	sq->kring_mask = ptr + p->sq_off.ring_mask;
-	sq->kring_entries = ptr + p->sq_off.ring_entries;
-	sq->kflags = ptr + p->sq_off.flags;
-	sq->kdropped = ptr + p->sq_off.dropped;
-	sq->array = ptr + p->sq_off.array;
+    sq->ring_sz = p->sq_off.array + p->sq_entries * sizeof(unsigned);
+    ptr = mmap(0, sq->ring_sz, PROT_READ | PROT_WRITE,
+            MAP_SHARED | MAP_POPULATE, fd, IORING_OFF_SQ_RING);
+    if (ptr == MAP_FAILED)
+        return -errno;
+    sq->khead = ptr + p->sq_off.head;
+    sq->ktail = ptr + p->sq_off.tail;
+    sq->kring_mask = ptr + p->sq_off.ring_mask;
+    sq->kring_entries = ptr + p->sq_off.ring_entries;
+    sq->kflags = ptr + p->sq_off.flags;
+    sq->kdropped = ptr + p->sq_off.dropped;
+    sq->array = ptr + p->sq_off.array;
 
-	size = p->sq_entries * sizeof(struct io_uring_sqe);
-	sq->sqes = mmap(0, size, PROT_READ | PROT_WRITE,
-				MAP_SHARED | MAP_POPULATE, fd,
-				IORING_OFF_SQES);
-	if (sq->sqes == MAP_FAILED) {
-		ret = -errno;
+    size = p->sq_entries * sizeof(struct io_uring_sqe);
+    sq->sqes = mmap(0, size, PROT_READ | PROT_WRITE,
+                MAP_SHARED | MAP_POPULATE, fd,
+                IORING_OFF_SQES);
+    if (sq->sqes == MAP_FAILED) {
+        ret = -errno;
 err:
-munmap(sq->khead, sq->ring_sz);
-return ret;
-}
+        munmap(sq->khead, sq->ring_sz);
+        return ret;
+    }
 
-	cq->ring_sz = p->cq_off.cqes + p->cq_entries * sizeof(struct io_uring_cqe);
-	ptr = mmap(0, cq->ring_sz, PROT_READ | PROT_WRITE,
-			MAP_SHARED | MAP_POPULATE, fd, IORING_OFF_CQ_RING);
-	if (ptr == MAP_FAILED) {
-		ret = -errno;
-		munmap(sq->sqes, p->sq_entries * sizeof(struct io_uring_sqe));
-		goto err;
-	}
-	cq->khead = ptr + p->cq_off.head;
-	cq->ktail = ptr + p->cq_off.tail;
-	cq->kring_mask = ptr + p->cq_off.ring_mask;
-	cq->kring_entries = ptr + p->cq_off.ring_entries;
-	cq->koverflow = ptr + p->cq_off.overflow;
-	cq->cqes = ptr + p->cq_off.cqes;
-	return 0;
+    cq->ring_sz = p->cq_off.cqes + p->cq_entries * sizeof(struct io_uring_cqe);
+    ptr = mmap(0, cq->ring_sz, PROT_READ | PROT_WRITE,
+            MAP_SHARED | MAP_POPULATE, fd, IORING_OFF_CQ_RING);
+    if (ptr == MAP_FAILED) {
+        ret = -errno;
+        munmap(sq->sqes, p->sq_entries * sizeof(struct io_uring_sqe));
+        goto err;
+    }
+    cq->khead = ptr + p->cq_off.head;
+    cq->ktail = ptr + p->cq_off.tail;
+    cq->kring_mask = ptr + p->cq_off.ring_mask;
+    cq->kring_entries = ptr + p->cq_off.ring_entries;
+    cq->koverflow = ptr + p->cq_off.overflow;
+    cq->cqes = ptr + p->cq_off.cqes;
+    return 0;
 }
+```
+
 具体例程
 如下是一个基于liburing的helloworld示例。
 
+```c
 #include <unistd.h>
 #include <fcntl.h>
 #include <string.h>
@@ -1969,59 +2091,61 @@ return ret;
 
 int main(int argc, char *argv[])
 {
-struct io_uring ring;
-struct io_uring_sqe *sqe;
-struct io_uring_cqe *cqe;
-struct iovec iov = {
-.iov_base = "Hello World",
-.iov_len = strlen("Hello World"),
-};
-int fd, ret;
-if (argc != 2) {
-printf("%s: <testfile>\n", argv[0]);
-return 1;
-}
-/* setup io_uring and do mmap */
-ret = io_uring_queue_init(ENTRIES, &ring, 0);
-if (ret < 0) {
-printf("io_uring_queue_init: %s\n", strerror(-ret));
-return 1;
-}
-fd = open("testfile", O_WRONLY | O_CREAT);
-if (fd < 0) {
-printf("open failed\n");
-ret = 1;
-goto exit;
-}
-/* get an sqe and fill in a WRITEV operation */
-sqe = io_uring_get_sqe(&ring);
-if (!sqe) {
-printf("io_uring_get_sqe failed\n");
-ret = 1;
-goto out;
-}
-io_uring_prep_writev(sqe, fd, &iov, 1, 0);
-/* tell the kernel we have an sqe ready for consumption */
-ret = io_uring_submit(&ring);
-if (ret < 0) {
-printf("io_uring_submit: %s\n", strerror(-ret));
-goto out;
-}
-/* wait for the sqe to complete */
-ret = io_uring_wait_cqe(&ring, &cqe);
-if (ret < 0) {
-printf("io_uring_wait_cqe: %s\n", strerror(-ret));
-goto out;
-}
-/* read and process cqe event */
-io_uring_cqe_seen(&ring, cqe);
+    struct io_uring ring;
+    struct io_uring_sqe *sqe;
+    struct io_uring_cqe *cqe;
+    struct iovec iov = {
+        .iov_base = "Hello World",
+        .iov_len = strlen("Hello World"),
+    };
+    int fd, ret;
+    if (argc != 2) {
+        printf("%s: <testfile>\n", argv[0]);
+        return 1;
+    }
+    /* setup io_uring and do mmap */
+    ret = io_uring_queue_init(ENTRIES, &ring, 0);
+    if (ret < 0) {
+        printf("io_uring_queue_init: %s\n", strerror(-ret));
+        return 1;
+    }
+    fd = open("testfile", O_WRONLY | O_CREAT);
+    if (fd < 0) {
+        printf("open failed\n");
+        ret = 1;
+        goto exit;
+    }
+    /* get an sqe and fill in a WRITEV operation */
+    sqe = io_uring_get_sqe(&ring);
+    if (!sqe) {
+        printf("io_uring_get_sqe failed\n");
+        ret = 1;
+        goto out;
+    }
+    io_uring_prep_writev(sqe, fd, &iov, 1, 0);
+    /* tell the kernel we have an sqe ready for consumption */
+    ret = io_uring_submit(&ring);
+    if (ret < 0) {
+        printf("io_uring_submit: %s\n", strerror(-ret));
+        goto out;
+    }
+    /* wait for the sqe to complete */
+    ret = io_uring_wait_cqe(&ring, &cqe);
+    if (ret < 0) {
+        printf("io_uring_wait_cqe: %s\n", strerror(-ret));
+        goto out;
+    }
+    /* read and process cqe event */
+    io_uring_cqe_seen(&ring, cqe);
 out:
-close(fd);
+    close(fd);
 exit:
-/* tear down */
-io_uring_queue_exit(&ring);
-return ret;
+    /* tear down */
+    io_uring_queue_exit(&ring);
+    return ret;
 }
+```
+
 更多的示例可参考：
 http://git.kernel.dk/cgit/liburing/tree/examples
 https://git.kernel.dk/cgit/liburing/tree/test
@@ -2045,7 +2169,10 @@ NVMe SSD
 
 io_uring polling mode测试实例：
 
+```bash
 fio -name=testname -filename=/mnt/vdd/testfilename -iodepth=64 -thread -rw=randread -ioengine=io_uring -sqthread_poll=1 -direct=1 -bs=4k -size=10G -numjobs=1 -runtime=600 -group_reporting
+```
+
 测试结果
 网上可以找到一些关于io uring的性能测试，这里列出部分供参考：
 

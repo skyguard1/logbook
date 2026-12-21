@@ -51,11 +51,14 @@ node-controller会每隔node-monitor-period时间(默认5s)检查Lease object是
 
 也就是说在母机宕机后，在node-monitor-grace-period间隔内访问service会有间歇性问题，我们可以通过调整相关参数来缩小这个窗口期，如下：
 
+```text
 (kubelet)node-status-update-frequency：default 10s
 (kube-controller-manager)node-monitor-period：default 5s
 (kube-controller-manager)node-monitor-grace-period：default 40s
 - Amount of time which we allow running Node to be unresponsive before marking it unhealthy. Must be N times more than kubelet's nodeStatusUpdateFrequency, where N means number of retries allowed for kubelet to post node status.
 - Currently nodeStatusUpdateRetry is constantly set to 5 in kubelet.go
+```
+
   连接复用(长连接)
   对于使用长连接访问的应用来说(默认使用都是tcp长连接，无论HTTP/2还是HTTP/1)，在没有设置合适请求timeout参数的情况下可能会出现15mins的超时问题，详情见Kubernetes Controller高可用诡异的15mins超时。解决方案如下：
 
@@ -69,28 +72,37 @@ node-controller会每隔node-monitor-period时间(默认5s)检查Lease object是
 底层调整TCP ARQ设置(/proc/sys/net/ipv4/tcp_retries2)，缩小超时重试周期，作用于整个集群
 由于应用层的超时或者健康检查机制无法使用统一的方案，这里只介绍如何采用系统配置的方式规避无效连接，如下：
 
+```shell
 # 0.2+0.4+0.8+1.6+3.2+6.4+12.8+25.6+51.2+102.4 = 222.6s
 $ echo 9 > /proc/sys/net/ipv4/tcp_retries2
+```
+
 另外对于推送类的服务，比如Watch，在母机宕机后，可以通过tcp keepalive机制来关闭无效连接(这也是上面测试cluster-coredns-controller时其中一个连接5分钟(30+30*9=300s)断开的原因)：
 
+```shell
 # 30 + 30*5 = 180s
 $ echo 30 >  /proc/sys/net/ipv4/tcp_keepalive_time
 $ echo 30 > /proc/sys/net/ipv4/tcp_keepalive_intvl
 $ echo 5 > /proc/sys/net/ipv4/tcp_keepalive_probes
+```
+
 注意：在Kubernetes环境中，容器不会直接继承母机tcp keepalive的配置(可以直接继承母机tcp超时重试的配置)，因此必须通过一定方式进行适配。这里介绍其中一种方式，添加initContainers使配置生效：
 
+```yaml
 - name: init-sysctl
   image: busybox
   command:
-    - /bin/sh
-    - -c
-    - |
-      sysctl -w net.ipv4.tcp_keepalive_time=30
-      sysctl -w net.ipv4.tcp_keepalive_intvl=30
-      sysctl -w net.ipv4.tcp_keepalive_probes=5
-      securityContext:
-      privileged: true
-      通过上述的TCP keepalive以及TCP ARQ配置，我们可以将无效连接断开时间缩短到4分钟以内，一定程度上解决了母机宕机导致的连接异常问题。不过最好的解决方案是在应用层设置超时或者健康检查机制及时关闭底层无效连接
+  - /bin/sh
+  - -c
+  - |
+    sysctl -w net.ipv4.tcp_keepalive_time=30
+    sysctl -w net.ipv4.tcp_keepalive_intvl=30
+    sysctl -w net.ipv4.tcp_keepalive_probes=5
+  securityContext:
+    privileged: true
+```
+
+通过上述的TCP keepalive以及TCP ARQ配置，我们可以将无效连接断开时间缩短到4分钟以内，一定程度上解决了母机宕机导致的连接异常问题。不过最好的解决方案是在应用层设置超时或者健康检查机制及时关闭底层无效连接
 
 节点驱逐
 这里我们对节点驱逐分应用和存储两方面进行分析：
@@ -98,34 +110,44 @@ $ echo 5 > /proc/sys/net/ipv4/tcp_keepalive_probes
 应用相关
 pod驱逐可以使服务自动恢复副本数量。如上所述，node controller会在节点心跳超时之后一段时间(默认5mins)驱逐该节点上的pod，这个时间由如下参数决定：
 
+```text
 (kube-apiserver)default-not-ready-toleration-seconds：default 300
 (kube-apiserver)default-unreachable-toleration-seconds：default 300
+```
+
 Note: Kubernetes automatically adds a toleration for node.kubernetes.io/not-ready and node.kubernetes.io/unreachable with tolerationSeconds=300, unless you, or a controller, set those tolerations explicitly. These automatically-added tolerations mean that Pods remain bound to Nodes for 5 minutes after one of these problems is detected.
 
 这里面涉及两个tolerations：
 
 node.kubernetes.io/not-ready: Node is not ready. This corresponds to the NodeCondition Ready being “False”.
 node.kubernetes.io/unreachable: Node is unreachable from the node controller. This corresponds to the NodeCondition Ready being “Unknown”.
+
+```yaml
 tolerations:
-- effect: NoExecute
-  key: node.kubernetes.io/not-ready
-  operator: Exists
-  tolerationSeconds: 300
-- effect: NoExecute
-  key: node.kubernetes.io/unreachable
-  operator: Exists
-  tolerationSeconds: 300
+  - effect: NoExecute
+    key: node.kubernetes.io/not-ready
+    operator: Exists
+    tolerationSeconds: 300
+  - effect: NoExecute
+    key: node.kubernetes.io/unreachable
+    operator: Exists
+    tolerationSeconds: 300
+```
+
   当节点心跳超时(ConditionUnknown)之后，node controller会给该node添加如下taints：
 
+```yaml
 spec:
-...
-taints:
-- effect: NoSchedule
-  key: node.kubernetes.io/unreachable
-  timeAdded: "2020-07-02T03:50:47Z"
-- effect: NoExecute
-  key: node.kubernetes.io/unreachable
-  timeAdded: "2020-07-02T03:50:53Z"
+  # ...
+  taints:
+  - effect: NoSchedule
+    key: node.kubernetes.io/unreachable
+    timeAdded: "2020-07-02T03:50:47Z"
+  - effect: NoExecute
+    key: node.kubernetes.io/unreachable
+    timeAdded: "2020-07-02T03:50:53Z"
+```
+
   由于pod对node.kubernetes.io/unreachable:NoExecute taint容忍时间为300s，因此node controller会在5mins之后驱逐该节点上的pod
 
 这里面有比较特殊的情况，例如：statefulset，daemonset以及static pod。我们逐一说明：
@@ -144,59 +166,75 @@ In normal operation of a StatefulSet, there is never a need to force delete a St
 daemonset
 daemonset则更加特殊，默认情况下daemonset pod会被设置多个tolerations，使其可以容忍节点几乎所有异常的状态，所以不会出现驱逐的情况。这也很好理解，因为daemonset本来就是一个node部署一个pod，如下：
 
+```yaml
 tolerations:
-- effect: NoSchedule
-  key: dns
-  operator: Equal
-  value: "false"
-- effect: NoExecute
-  key: node.kubernetes.io/not-ready
-  operator: Exists
-- effect: NoExecute
-  key: node.kubernetes.io/unreachable
-  operator: Exists
-- effect: NoSchedule
-  key: node.kubernetes.io/disk-pressure
-  operator: Exists
-- effect: NoSchedule
-  key: node.kubernetes.io/memory-pressure
-  operator: Exists
-- effect: NoSchedule
-  key: node.kubernetes.io/pid-pressure
-  operator: Exists
-- effect: NoSchedule
-  key: node.kubernetes.io/unschedulable
-  operator: Exists
+  - effect: NoSchedule
+    key: dns
+    operator: Equal
+    value: "false"
+  - effect: NoExecute
+    key: node.kubernetes.io/not-ready
+    operator: Exists
+  - effect: NoExecute
+    key: node.kubernetes.io/unreachable
+    operator: Exists
+  - effect: NoSchedule
+    key: node.kubernetes.io/disk-pressure
+    operator: Exists
+  - effect: NoSchedule
+    key: node.kubernetes.io/memory-pressure
+    operator: Exists
+  - effect: NoSchedule
+    key: node.kubernetes.io/pid-pressure
+    operator: Exists
+  - effect: NoSchedule
+    key: node.kubernetes.io/unschedulable
+    operator: Exists
+```
+
   static pod
   static pod类型类似daemonset会设置tolerations容忍节点异常状态，如下：
 
+```yaml
 tolerations:
-- effect: NoExecute
-  operator: Exists
+  - effect: NoExecute
+    operator: Exists
+```
+
   因此在节点宕机后，static pod也不会发生驱逐
 
 存储相关
 当pod使用的volume只支持RWO读写模式时，如果pod所在母机宕机了，并且随后在其它母机上产生了替换副本，则该替换副本的创建会阻塞，如下所示：
 
+```text
 $ kubectl get pods -o wide
 nginx-7b4d5d9fd-bmc8g       0/1     ContainerCreating   0          0s    <none>         10.0.0.1   <none>           <none>
 nginx-7b4d5d9fd-nqgfz       1/1     Terminating         0          19m   192.28.1.165   10.0.0.2   <none>           <none>
 $ kubectl describe pods/nginx-7b4d5d9fd-bmc8g
 [...truncate...]
 Events:
-Type     Reason              Age   From                     Message
+  Type     Reason              Age   From                     Message
   ----     ------              ----  ----                     -------
-Normal   Scheduled           3m5s  default-scheduler        Successfully assigned default/nginx-7b4d5d9fd-bmc8g to 10.0.0.1
-Warning  FailedAttachVolume  3m5s  attachdetach-controller  Multi-Attach error for volume "pvc-7f68c087-9e56-11ea-a2ef-5254002f7cc9" Volume is already used by pod(s) nginx-7b4d5d9fd-nqgfz
-Warning  FailedMount         62s   kubelet, 10.0.0.1        Unable to mount volumes for pod "nginx-7b4d5d9fd-bmc8g_default(bb5501ca-9fea-11ea-9730-5254002f7cc9)": timeout expired waiting for volumes to attach or mount for pod "default"/"nginx-7b4d5d9fd-nqgfz". list of unmounted volumes=[nginx-data]. list of unattached volumes=[root-certificate default-token-q2vft nginx-data]
+  Normal   Scheduled           3m5s  default-scheduler        Successfully assigned default/nginx-7b4d5d9fd-bmc8g to 10.0.0.1
+  Warning  FailedAttachVolume  3m5s  attachdetach-controller  Multi-Attach error for volume "pvc-7f68c087-9e56-11ea-a2ef-5254002f7cc9" Volume is already used by pod(s) nginx-7b4d5d9fd-nqgfz
+  Warning  FailedMount         62s   kubelet, 10.0.0.1        Unable to mount volumes for pod "nginx-7b4d5d9fd-bmc8g_default(bb5501ca-9fea-11ea-9730-5254002f7cc9)": timeout expired waiting for volumes to attach or mount for pod "default"/"nginx-7b4d5d9fd-nqgfz". list of unmounted volumes=[nginx-data]. list of unattached volumes=[root-certificate default-token-q2vft nginx-data]
+```
+
 这是因为只支持RWO(ReadWriteOnce – the volume can be mounted as read-write by a single node)的volume正常情况下在Kubernetes集群中只能被一个母机attach，由于宕机母机无法执行volume detach操作，其它母机上的pod如果使用相同的volume会被挂住，最终导致容器创建一直阻塞并报错：
 
+```text
 Multi-Attach error for volume "pvc-7f68c087-9e56-11ea-a2ef-5254002f7cc9" Volume is already used by pod(s) nginx-7b4d5d9fd-nqgfz
+```
+
 解决办法是采用支持RWX(ReadWriteMany – the volume can be mounted as read-write by many nodes)读写模式的volume。另外如果必须采用只支持RWO模式的volume，则可以执行如下命令强制删除pod，如下：
 
+```shell
 $ kubectl delete pods/nginx-7b4d5d9fd-nqgfz --force --grace-period=0
+```
+
 之后，对于新创建的pod，attachDetachController会在6mins(代码写死)后强制detach volume，并正常attach，如下：
 
+```text
 W0811 04:01:25.024422       1 reconciler.go:328] Multi-Attach error for volume "pvc-e97c6ce6-d8a6-11ea-b832-7a866c097df1" (UniqueName: "kubernetes.io/rbd/k8s:kubernetes-dynamic-pvc-f35fc6fa-d8a6-11ea-bd98-aeb6842de1e3") from node "10.0.0.3" Volume is already exclusively attached to node 10.0.0.2 and can't be attached to another
 I0811 04:01:25.024480       1 event.go:209] Event(v1.ObjectReference{Kind:"Pod", Namespace:"default", Name:"default-nginx-6584f7ddb7-jx9s2", UID:"5322240f-db87-11ea-b832-7a866c097df1", APIVersion:"v1", ResourceVersion:"28275287", FieldPath:""}): type: 'Warning' reason: 'FailedAttachVolume' Multi-Attach error for volume "pvc-e97c6ce6-d8a6-11ea-b832-7a866c097df1" Volume is already exclusively attached to one node and can't be attached to another
 W0811 04:07:25.047767       1 reconciler.go:232] attacherDetacher.DetachVolume started for volume "pvc-e97c6ce6-d8a6-11ea-b832-7a866c097df1" (UniqueName: "kubernetes.io/rbd/k8s:kubernetes-dynamic-pvc-f35fc6fa-d8a6-11ea-bd98-aeb6842de1e3") on node "10.0.0.2" This volume is not safe to detach, but maxWaitForUnmountDuration 6m0s expired, force detaching
@@ -204,9 +242,14 @@ I0811 04:07:25.047860       1 operation_generator.go:500] DetachVolume.Detach su
 I0811 04:07:25.148094       1 reconciler.go:288] attacherDetacher.AttachVolume started for volume "pvc-e97c6ce6-d8a6-11ea-b832-7a866c097df1" (UniqueName: "kubernetes.io/rbd/k8s:kubernetes-dynamic-pvc-f35fc6fa-d8a6-11ea-bd98-aeb6842de1e3") from node "10.0.0.3"
 I0811 04:07:25.148180       1 operation_generator.go:377] AttachVolume.Attach succeeded for volume "pvc-e97c6ce6-d8a6-11ea-b832-7a866c097df1" (UniqueName: "kubernetes.io/rbd/k8s:kubernetes-dynamic-pvc-f35fc6fa-d8a6-11ea-bd98-aeb6842de1e3") from node "10.0.0.3"
 I0811 04:07:25.148266       1 event.go:209] Event(v1.ObjectReference{Kind:"Pod", Namespace:"default", Name:"default-nginx-6584f7ddb7-jx9s2", UID:"5322240f-db87-11ea-b832-7a866c097df1", APIVersion:"v1", ResourceVersion:"28275287", FieldPath:""}): type: 'Normal' reason: 'SuccessfulAttachVolume' AttachVolume.Attach succeeded for volume "pvc-e97c6ce6-d8a6-11ea-b832-7a866c097df1"
+```
+
 而默认的6mins对于生产环境来说太长了，而且Kubernetes并没有提供参数进行配置，因此我向官方提了一个PR用于解决这个问题，如下：
 
+```text
 --attach-detach-reconcile-max-wait-unmount-duration duration   maximum amount of time the attach detach controller will wait for a volume to be safely unmounted from its node. Once this time has expired, the controller will assume the node or kubelet are unresponsive and will detach the volume anyway. (default 6m0s)
+```
+
 通过配置attach-detach-reconcile-max-wait-unmount-duration，可以缩短替换pod成功运行的时间
 
 另外，注意force detaching逻辑只会在pod被force delete的时候触发，正常delete不会触发该逻辑
@@ -232,33 +275,36 @@ etcd使用Raft一致性算法(leader selection + log replication + safety)中的
 Stateless Application
 对于无状态的服务(通常部署为deployment工作负载)，我们可以直接通过设置反亲和+多副本来实现高可用，例如nginx服务：
 
+```yaml
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-name: web-server
+  name: web-server
 spec:
-selector:
-matchLabels:
-app: web-store
-replicas: 3
-template:
-metadata:
-labels:
-app: web-store
-spec:
-affinity:
-podAntiAffinity:
-requiredDuringSchedulingIgnoredDuringExecution:
-- labelSelector:
-  matchExpressions:
-- key: app
-  operator: In
-  values:
-- web-store
-  topologyKey: "kubernetes.io/hostname"
-  containers:
-- name: web-app
-  image: nginx:1.16-alpine
+  selector:
+    matchLabels:
+      app: web-store
+  replicas: 3
+  template:
+    metadata:
+      labels:
+        app: web-store
+    spec:
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchExpressions:
+                  - key: app
+                    operator: In
+                    values:
+                      - web-store
+              topologyKey: "kubernetes.io/hostname"
+      containers:
+        - name: web-app
+          image: nginx:1.16-alpine
+```
+
   如果其中一个pod所在母机宕机了，则在endpoint controller踢掉该pod backend后，服务访问正常
 
 这类服务通常依赖于其它有状态服务，例如：WebServer，APIServer等

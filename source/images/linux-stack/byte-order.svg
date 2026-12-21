@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 488" width="860" height="488" role="img" aria-labelledby="title desc">
+  <title id="title">先到的 OW 为什么要等 ME？</title>
+  <desc id="desc">序号 1003 和 1004 先到时，1001 和 1002 仍缺失。ME 补齐后，四个字节按序可读，累计确认号从 1001 前进到 1005。</desc>
+  <defs>
+    <linearGradient id="night" x2="1" y2="1">
+      <stop stop-color="#07192f"/><stop offset="1" stop-color="#153954"/>
+    </linearGradient>
+    <g id="ow" fill="#5de8c2">
+      <rect width="94" height="78" rx="14"/><rect x="108" width="94" height="78" rx="14"/>
+      <g fill="#081c32" font-size="42" font-weight="700"><text x="47" y="54">O</text><text x="155" y="54">W</text></g>
+    </g>
+  </defs>
+  <rect width="860" height="488" rx="22" fill="url(#night)"/>
+  <g font-family="system-ui, sans-serif" fill="#f3f8ff" font-size="27" text-anchor="middle">
+    <text x="39" y="56" text-anchor="start" font-size="31" font-weight="700">TCP 看连续的字节，不看抵达的先后</text>
+    <g fill="#bad0e8" font-size="24">
+      <text x="114" y="116">序号</text><text x="257" y="116">1001</text><text x="365" y="116">1002</text>
+      <text x="473" y="116">1003</text><text x="581" y="116">1004</text><text x="734" y="116">下个期待值</text>
+    </g>
+    <text x="114" y="198" fill="#5de8c2">OW 先到</text>
+    <g stroke="#ff8879" stroke-width="2" stroke-dasharray="7 6" fill="none">
+      <rect x="210" y="150" width="94" height="78" rx="14"/><rect x="318" y="150" width="94" height="78" rx="14"/>
+    </g>
+    <g fill="#ff9d92" font-size="35"><text x="257" y="201">?</text><text x="365" y="201">?</text></g>
+    <use href="#ow" x="426" y="150"/>
+    <text x="734" y="198" font-weight="700">ACK 1001</text>
+    <text x="312" y="269" fill="#ff9d92" font-size="23">缺两个字节</text><text x="527" y="269" fill="#5de8c2" font-size="23">暂存，等待补齐</text>
+    <path d="M42 298H818" stroke="#426580"/>
+    <text x="114" y="376" fill="#ffbd6e">ME 补齐</text>
+    <g fill="#ffbd6e"><rect x="210" y="328" width="94" height="78" rx="14"/><rect x="318" y="328" width="94" height="78" rx="14"/></g>
+    <g fill="#081c32" font-size="42" font-weight="700"><text x="257" y="382">M</text><text x="365" y="382">E</text></g>
+    <use href="#ow" x="426" y="328"/>
+    <text x="734" y="376" font-weight="700" fill="#5de8c2">ACK 1005</text>
+    <text x="418" y="454" font-size="24">现在可以从 M 开始按顺序读取</text>
+  </g>
+</svg>
