@@ -6,6 +6,7 @@ import argparse
 import base64
 import hashlib
 import json
+import os
 import re
 import struct
 import tempfile
@@ -144,6 +145,26 @@ def safe_url(url: str) -> bool:
     return (url.startswith('#') or urlsplit(url).scheme in {'http', 'https'}) and not INTERNAL.search(urlsplit(url).hostname or '')
 
 
+def restore_markdown_previews(body, content_path: Path, source: Path):
+    """Replace encoded editor placeholders with the saved, readable preview."""
+    for macro in list(body.select('[data-macro-name="md"], [data-macro-name="cherry"]')):
+        frame = macro.select_one('iframe[src]')
+        preview = local_file(frame['src'], content_path, source) if frame else None
+        rendered = None
+        if preview:
+            soup = BeautifulSoup(preview.read_bytes(), 'html.parser')
+            rendered = soup.select_one('.cherry-markdown, .markdown-body')
+        if rendered is None or not (rendered.get_text(strip=True) or rendered.find('img')):
+            raise ValueError(f'Missing rendered Markdown preview: {content_path.name}')
+        for img in rendered.find_all('img'):
+            for key in ('src', 'data-src', 'data-original'):
+                if key in img.attrs:
+                    resource = local_file(str(img[key]), preview, source)
+                    if resource:
+                        img[key] = os.path.relpath(resource, content_path.parent)
+        macro.replace_with(rendered)
+
+
 def clean_dom(body, scrub: Scrubber):
     """Clean individual DOM nodes, never intervening paragraphs."""
     for tag in list(body.select(DROP)):
@@ -157,7 +178,13 @@ def clean_dom(body, scrub: Scrubber):
     for pre in body.find_all('pre'):
         for br in pre.find_all('br'):
             br.replace_with('\n')
-        text = pre.get_text()
+        # PrettyPrint wraps each source line in an li, and each token in a
+        # span. Joining all tokens with newlines would also split identifiers.
+        lines = pre.select('ol.linenums > li')
+        if lines:
+            text = '\n'.join(line.get_text().replace('\xa0', ' ').rstrip() for line in lines)
+        else:
+            text = pre.get_text()
         pre.clear()
         pre.append(text)
     for span in list(body.find_all(['span', 'font'])):
@@ -347,6 +374,7 @@ def run(source: Path, repo: Path, dry_run: bool = False, *, post_root: Path = PO
                 report['skipped'].append({'id': identity, 'title': title, 'reason': '本地导出中未找到正文；需补充原始文档或完整 HTML'})
                 continue
             body, content_path = result
+            restore_markdown_previews(body, content_path, source)
             if prepare_body is not None:
                 prepare_body(body, content_path, source)
             for tag in list(body.select(DROP)):

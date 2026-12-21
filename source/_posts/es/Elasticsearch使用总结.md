@@ -383,13 +383,13 @@ categories:
 }
 </code></pre>
 
-<p>Elastic 默认一次返回10条结果，可以通过 <code>size</code> 字段改变这个设置。还可以通过 <code>from</code> 字段指定位移。</p>
+<p>Elastic 默认一次返回 10 条结果，可以通过 <code>size</code> 设置返回条数，通过 <code>from</code> 指定从 0 开始的偏移量。下面的例子跳过第一条结果，最多返回 20 条。</p>
 
 <pre><code>$ curl -H "Content-Type: application/json" 'localhost:9200/accounts/person/_search'  -d '
 {
   "query" : { "match" : { "desc" : "管理" }},
-  "size": 20   //定义size
-  “from": 1,   // 从位置1开始（默认是从位置0开始）
+  "size": 20,
+  "from": 1
 }'
 </code></pre>
 

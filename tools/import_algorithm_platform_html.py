@@ -4,12 +4,10 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import re
 from pathlib import Path
 
-from bs4 import BeautifulSoup
-from import_algorithm_html import DEPARTMENTS, INTERNAL, REPO, local_file, run as import_collection
+from import_algorithm_html import DEPARTMENTS, INTERNAL, REPO, run as import_collection
 from import_recommender_system_html import RecommenderSystemScrubber
 
 POSTS = Path('source/_posts/algorithm-platform')
@@ -90,22 +88,6 @@ def classify(title):
 
 
 def prepare_body(body, content_path, source):
-    for macro in list(body.select('[data-macro-name="md"], [data-macro-name="cherry"]')):
-        frame = macro.select_one('iframe[src]')
-        preview = local_file(frame['src'], content_path, source) if frame else None
-        rendered = None
-        if preview:
-            soup = BeautifulSoup(preview.read_bytes(), 'html.parser')
-            rendered = soup.select_one('.cherry-markdown, .markdown-body')
-        if rendered is None or not (rendered.get_text(strip=True) or rendered.find('img')):
-            raise ValueError(f'Missing rendered Markdown preview: {content_path.name}')
-        for img in rendered.find_all('img'):
-            for key in ('src', 'data-src', 'data-original'):
-                if key in img.attrs:
-                    resource = local_file(str(img[key]), preview, source)
-                    if resource:
-                        img[key] = os.path.relpath(resource, content_path.parent)
-        macro.replace_with(rendered)
     for tag in list(body.select('.md-loading, .cherry-loading, .md-code-placeholder, .cherry-placeholder, .tf-inline-btn-container, .tf-inline-filter, .handy-header')):
         if tag.parent:
             tag.decompose()

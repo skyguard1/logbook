@@ -1153,9 +1153,12 @@
       "id": "3622efbe0f",
       "title": "自适应混合精度设计",
       "path": "source/_posts/algorithm/模型训练与推理/自适应混合精度设计--3622efbe0f.md",
-      "source_chars": 18999,
-      "output_chars": 19000,
-      "images": {}
+      "source_chars": 8939,
+      "output_chars": 10405,
+      "images": {
+        "image_references": 4,
+        "resolved_images": 4
+      }
     },
     {
       "id": "6d34ab0da5",
@@ -1249,8 +1252,8 @@
     "综合实践": 3
   },
   "images": {
-    "image_references": 2027,
-    "resolved_images": 1963,
+    "image_references": 2031,
+    "resolved_images": 1967,
     "missing_images": 64
   },
   "files": {
@@ -1351,7 +1354,7 @@
     "source/_posts/algorithm/模型训练与推理/推荐中台全流程接入文档--a33cc67946.md": "a6322996ad3d700c4f44332b8890a48b9da53130825e74db962ebc15fb406c5e",
     "source/_posts/algorithm/模型训练与推理/推荐全链路----精排召回一致性与无量实践--d193c99292.md": "a224232f3edaf5bffccec8b4f1adf42ae1c93e6c8fff41ddfbaf1b971edbd851",
     "source/_posts/algorithm/模型训练与推理/玩转TensorFlow--在TeslaML与1.0共舞--63fbd8d130.md": "548b49eb31400a09871e9aaadf6864b41250f36f421579b80ab4ecfc3e88346c",
-    "source/_posts/algorithm/模型训练与推理/自适应混合精度设计--3622efbe0f.md": "091b94df6f6a8395df68f138c97796238b31cf0474839c81c685f6a58eada4eb",
+    "source/_posts/algorithm/模型训练与推理/自适应混合精度设计--3622efbe0f.md": "7747bed271acfd2a0d726f5d82f468dbbc375449c849144d43a3f72bea1ce56a",
     "source/_posts/algorithm/模型训练与推理/视频多模态预训练模型的生产及实践--e2f24b2529.md": "9eb4c5f43ed26343fc7bd91f1e5bdf8ee4d5f67e3e2e5e55a805a8eef1c9ad7c",
     "source/_posts/algorithm/特征工程/AutoGroup_ 推荐系统中的自动特征交叉--95d460cdea.md": "b7ef2287953a72235cb8cb0b9ec6b657e6d9da6d7c37395f6501a289795e585e",
     "source/_posts/algorithm/特征工程/动漫推荐之特征工程--6ab4bbd60d.md": "344ca02fae3eff4b6bb71e5fe06d4938a892dc6834ca4498a034d3cb899ada52",
@@ -1392,6 +1395,7 @@
     "source/images/algorithm/02151597b7ed2063cd54.png": "02151597b7ed2063cd5444cdd483aa82e400128e2eec13aa2015aebd6af8092e",
     "source/images/algorithm/021699b6b72476445238.png": "021699b6b72476445238cefcf5425a8c0d273a715d1792254bc76d52d1fd00a6",
     "source/images/algorithm/022870e1b0b95b5a6775.png": "022870e1b0b95b5a67756399343ff9d62fe92d2b081c501e6a76fe3afbe65101",
+    "source/images/algorithm/02418b9630cadebc5d9b.png": "02418b9630cadebc5d9b89d13ddac780faf17fc3625d364fef70c897516d7ff0",
     "source/images/algorithm/024c35ce7fb89ee6e37e.png": "024c35ce7fb89ee6e37e02e1bf6db32d9b0828d920e97606476968c67a0f80fd",
     "source/images/algorithm/02768f9abd40ab0d689c.png": "02768f9abd40ab0d689ce57b5ffa66e5ac05a6df8cdd076826c0c0ef99a8bf5f",
     "source/images/algorithm/0294a03d792fcd978213.png": "0294a03d792fcd978213b032ed2cea827b1efe69247c8c9c0e9f49a4e07499f8",
@@ -2317,6 +2321,7 @@
     "source/images/algorithm/8227b4171249a950a2b4.png": "8227b4171249a950a2b428e92bfc0abf6f7170755be128496db436898bb5dd44",
     "source/images/algorithm/824700fb1ae35669f20f.png": "824700fb1ae35669f20f337e41a7ba5838ebe7b05e3efcc90d197dc9ae7a4942",
     "source/images/algorithm/82697459cab845820c89.png": "82697459cab845820c89d3e310b906b080c2ad4275329fb672a8dd3766f27135",
+    "source/images/algorithm/8299f922a0f0d520c593.png": "8299f922a0f0d520c593633bb896837eb18a522a68117638ee779ac11e1614f3",
     "source/images/algorithm/82c5b8caafd2ee420e2a.png": "82c5b8caafd2ee420e2a7c207b0e49eb7a23541c86f49d7055d6c7c32149af9d",
     "source/images/algorithm/82c667d9628980dcd23e.png": "82c667d9628980dcd23e5423d5c6b69059b7af57c22ad3d4b905a5a9680fbac8",
     "source/images/algorithm/82dee029a9db8b562912.png": "82dee029a9db8b5629121eb54dabb72d195adb485b8fae72a30176f7c6e8d897",
@@ -3008,6 +3013,7 @@
     "source/images/algorithm/e2a8bf31f02b1449d27d.png": "e2a8bf31f02b1449d27d75a7efd6a91fdb563aac3e8f34d01c5fa84d5a673e5b",
     "source/images/algorithm/e3200c254b4cdd862d49.png": "e3200c254b4cdd862d491fbb5875afb03a8aa254f2fcec3809aac41939222402",
     "source/images/algorithm/e34836112112ed734cff.png": "e34836112112ed734cff1564f2d3e6bee25a07cf57f49ce443f3d282aa3a4cfa",
+    "source/images/algorithm/e35125ffa2a4b46ae702.png": "e35125ffa2a4b46ae702011b20bec8bca61ca2b34465f66701edfef2b613058c",
     "source/images/algorithm/e3f4b7635eee27cb4394.png": "e3f4b7635eee27cb4394ba9fcb85d6e151c586f55175d0005cc0a8450e81fe49",
     "source/images/algorithm/e440f13daa8b74fcb9df.png": "e440f13daa8b74fcb9df8a7b6fd170b873631b5e5d1deeb75f1bd1012a8b665d",
     "source/images/algorithm/e453f67824a0b121a500.png": "e453f67824a0b121a5004c31fcedb3b180583f9f5846bc1b34cf4ff0e6adb139",
@@ -3171,6 +3177,7 @@
     "source/images/algorithm/f7ac0d43e42af5973aee.jpg": "f7ac0d43e42af5973aeef7d5712f38ee9f56b14a3f60d493ae2d4ba552a071a9",
     "source/images/algorithm/f7bf074077b4e1a2b83b.png": "f7bf074077b4e1a2b83b630e50e224cb6162520d2b18dc4aa82742552b85dfc8",
     "source/images/algorithm/f8034d8fece06e972d99.png": "f8034d8fece06e972d994b25255f3d679da6131284c9006edbbc08bc1b6c1123",
+    "source/images/algorithm/f8166f78bb7ac35e8300.png": "f8166f78bb7ac35e83003b181fd10687d66d599719078bf699c54c0e43724ef3",
     "source/images/algorithm/f8179714ef6fe7af843a.png": "f8179714ef6fe7af843a7225c5985a4d31522d656413733409f5aeeecf12208d",
     "source/images/algorithm/f8314ccec08be3bb05ef.png": "f8314ccec08be3bb05efffb205a1d2a23ddec9d663c432409358d39a75fccbaf",
     "source/images/algorithm/f83f1a99fb3fea0c7448.png": "f83f1a99fb3fea0c744822f73350cea61429a184cdd31405dedce56b78f2e794",
@@ -3242,6 +3249,6 @@
     "source/images/algorithm/fff58ad18b63dc2b9195.png": "fff58ad18b63dc2b919504e8380951219142e2cafc96ed58ff923fd79adc6eb2",
     "source/images/algorithm/fffd7ba48636f8e9d0be.png": "fffd7ba48636f8e9d0beddd9030c87d02690ee621171ec54e6a3b5fe97a27f80"
   },
-  "unique_images": 1877,
+  "unique_images": 1881,
   "review_required": "图片内的公司水印、姓名及业务数据未作 OCR 审核；文本清理不代表已获公开发布授权。"
 }

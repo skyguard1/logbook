@@ -52,6 +52,26 @@ class ImportTests(unittest.TestCase):
         self.assertIsNone(soup.script)
         self.assertIsNone(soup.pre.span)
 
+    def test_preview_keeps_token_spacing_and_line_boundaries(self):
+        folder = self.source / 'page_files'
+        folder.mkdir()
+        (folder / 'graph.png').write_bytes(tiny_png())
+        (folder / 'preview.html').write_text(
+            '<div class="markdown-body"><img src="graph.png"><pre><ol class="linenums">'
+            '<li><code><span>if</span> <span>a &lt; b:</span></code></li>'
+            '<li><code><br></code></li>'
+            '<li><code>&nbsp;&nbsp;print(&quot;&lt;tag&gt;&quot;)</code></li>'
+            '</ol></pre></div>')
+        self.article('代码.html', '<div data-macro-name="md"><pre>SElEREVO</pre>'
+                     '<iframe src="page_files/preview.html"></iframe></div>')
+        report = run(self.source, self.repo)
+        article = (self.repo / report['articles'][0]['path']).read_text()
+        self.assertNotIn('SElEREVO', article)
+        self.assertEqual(report['unique_images'], 1)
+        pre = BeautifulSoup(article, 'html.parser').pre
+        self.assertEqual(pre.get_text(), 'if a < b:\n\n  print("<tag>")')
+        self.assertIsNone(pre.find(True))
+
     def test_images_topics_idempotence_and_manual_edit_protection(self):
         path = self.article('GNN算法 - 资金与数据部 - KM平台.html', '<p>GNN 原理</p><img src="./图_files/cos-file-url"><img data-src="./图_files/cos-file-url"><img src="./图_files/missing">')
         assets = self.source / '图_files'
