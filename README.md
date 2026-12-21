@@ -2,6 +2,15 @@
 
 个人知识库（Hexo）。
 
+## CI 与 GitHub Pages 发布
+
+**PR 会直接更新[正式网站](https://skyguard1.github.io/logbook/)，没有独立预览地址。** 提交前请确认文章和图片可以公开。
+
+- 同仓库 PR 目标为 `main`、`develop` 或 `master` 时，创建、追加提交或重新打开 PR 都会触发 CI。`Hexo build` 检查首页并上传构建产物，成功后 `deploy` 才发布这份产物。PR 使用 GitHub 生成的合并结果；存在合并冲突时需先解决冲突。
+- 推送到 `main`、`develop` 也会发布。外部 fork PR、Dependabot PR、合并队列和直接推送到 `master` 只构建，不发布。
+- 在 **Settings → Pages** 选择 **GitHub Actions**。若 **Settings → Environments → github-pages** 限制部署分支，保留 `main`、`develop`，并为 PR 添加分支规则 `refs/pull/*/merge`。环境如要求审批，仍需批准才能上线。
+- 在 **Actions → CI** 查看部署结果。最后一次成功发布的版本生效，关闭 PR 不自动回滚。需要恢复时，在 **Actions → CI → Run workflow** 选择 `main` 或 `develop` 重新发布（手动入口需该工作流已进入默认分支）。
+
 ## 本地预览与链接检查
 
 已在 Node 20.19.0 下验证。构建不依赖原始导出文件。

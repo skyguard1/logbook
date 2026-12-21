@@ -3,9 +3,11 @@ name: CI
 on:
   pull_request:
     branches: [master, main, develop]
+    types: [opened, synchronize, reopened]
   merge_group:
   push:
     branches: [master, main, develop]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -15,11 +17,17 @@ jobs:
     # Keep this check name in sync with .github/rulesets/require-hexo-build.json.
     name: Hexo build
     runs-on: ubuntu-latest
+    concurrency:
+      group: hexo-build-${{ github.event_name }}-${{ github.ref }}
+      cancel-in-progress: true
+    outputs:
+      pages_uploaded: ${{ steps.pages.outcome == 'success' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
           persist-credentials: false
+          submodules: recursive
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -31,7 +39,34 @@ jobs:
         run: npm ci
 
       - name: Build site
-        run: npm run build
+        run: |
+          npm run clean
+          npm run build
 
       - name: Check generated homepage
-        run: test -s public/index.html
+        run: |
+          test -s public/index.html
+          touch public/.nojekyll
+
+      # PRs publish to the live site, not a separate preview. Keep fork PRs,
+      # Dependabot PRs and merge-queue builds read-only and skip the large upload.
+      - name: Upload verified site
+        id: pages
+        if: >-
+          (github.event_name == 'pull_request' &&
+           github.event.pull_request.head.repo.full_name == github.repository &&
+           github.event.pull_request.user.login != 'dependabot[bot]' &&
+           github.actor != 'dependabot[bot]') ||
+          ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+           (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop'))
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./public
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.pages_uploaded == 'true'
+    permissions:
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
