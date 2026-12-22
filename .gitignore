@@ -2,7 +2,14 @@
 Thumbs.db
 db.json
 *.log
-.idea/
+
+# IntelliJ IDEA: share only the project's Git root mapping.
+**/.idea/*
+!/.idea/vcs.xml
+*.iml
+*.ipr
+*.iws
+
 node_modules/
 public/
 .deploy*/
