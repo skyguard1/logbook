@@ -29,6 +29,23 @@ python3 -B tools/collect_references.py
 
 该步骤按离线导出标识更新 `tools/article-references.json`，将能唯一匹配的旧版 PNG 插图保存到 `source/images/restored/`，不修改原文。复核变更后，重新清理、构建并运行测试。
 
+## 导入 PDF、Word 和 PowerPoint
+
+只想补充文档时使用以下入口，不必重新生成已有 HTML 文章。在 Python 3.9+ 虚拟环境中安装依赖。Word 和 PowerPoint 另需 LibreOffice；macOS 默认查找 `/Applications/LibreOffice.app`，也可设置 `SOFFICE` 或用 `--soffice` 指定可执行文件。
+
+```zsh
+python3 -m pip install -r tools/requirements-import.txt
+python3 -B tools/import_documents.py --dry-run  # 只列出候选文件
+python3 -B tools/import_documents.py            # 创建或复用本地审核稿
+open .document-review/index.html
+```
+
+默认递归扫描 `~/Documents` 下的 `算法`、`算法平台`、`深度学习`、`推荐算法`、`推荐系统`、`flink`、`kubernetes`、`es` 和 `linux`。用 `--documents` 更换父目录，或用 `--only algorithm --only deep-learning` 限定分类。识别 `.pdf`、`.doc`、`.docx`、`.ppt`、`.pptx`，跳过隐藏目录、Office 临时文件和网页的 `_files` 资源目录。各分类的 HTML 导入入口也会将同目录文档送审；旧版入口仍不能替代深度学习专用修复程序。
+
+- `.document-review/` 不在 Hexo 源目录内，已从 Git 排除。索引展示转换时的原页、初步脱敏的文字、使用限制提示和需要核对的页码。**原图没有脱敏，少文字页没有自动 OCR。** 转换失败的文件会报告错误，已成功的草稿会保留。
+- 同一分类按文件内容去重。重新运行不覆盖手改草稿。确认资料可公开、核对图片与署名后，编辑 `.document-review/<分类>/<编号>/post.md`，再用 `python3 -B tools/import_documents.py --approve <编号>` 将该篇文字加入 `source/_posts/documents/`。将 `<编号>` 替换为索引中的 16 位编号。
+- 需要逐页配图时，**首次导入前**审核并处理所有保留的 `pages/*.jpg`，再在批准命令末尾追加 `--include-pages`。图片会写入 `source/images/documents/`。不覆盖已导入的文章和图片，不自动提交或部署。
+
 ## 推荐算法知识库
 
 `~/Documents/推荐算法` 的 HTML 整理在 **推荐算法 → 技术主题** 分类下：
@@ -51,6 +68,8 @@ python3 -B tools/collect_references.py
 
 ## 导入 HTML 文章
 
+清理内网链接时只处理链接本身及独立署名，不按跨段正则删除正文。可读的锚文本、图片和代码会保留。原始图片路径在脱敏之前解析。不要用 `--replace-category` 补充零散资料，该参数会清空选中分类的旧文章和图片。
+
 来源目录默认使用：
 
 - `~/Documents/深度学习`
@@ -61,9 +80,9 @@ python3 -B tools/collect_references.py
 执行导入：
 
 ```zsh
-python3 tools/import_km_html.py --only es --only linux --only kubernetes
+python3 -B tools/import_km_html.py --only es --only linux --only kubernetes
 # 深度学习使用保留原链接、恢复本地图像的新入口（需安装 Python 导入依赖）
-/tmp/logbook-import-venv/bin/python tools/repair_deep_learning_images.py
+python3 -B tools/repair_deep_learning_images.py
 ```
 
 深度学习图片恢复及浏览器/HTTP 检查说明见 [图片修复说明](tools/README-image-repair.md)。

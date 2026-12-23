@@ -25,8 +25,18 @@ IMAGES = Path('source/images/algorithm')
 SELECTORS = ('#mce_view_content', '#article_content', '#text-content', 'div#main-content.wiki-content')
 DROP = 'script, style, template, iframe, object, embed, form, input, button, link, meta, base, nav, noscript'
 DECORATIONS = re.compile(r'avatar|qr[-_]?code|watermark|has-apply|headline|operations|related[-_]posts|digg_favor', re.I)
-INTERNAL = re.compile(r'(?:[a-z0-9-]+\.)*(?:woa\.com|oa\.com|tencent\.com|sogou-inc\.com)', re.I)
-INTERNAL_URL = re.compile(r'(?:https?:)?//[^\s<>"\']*(?:woa\.com|oa\.com|tencent\.com|sogou-inc\.com)[^\s<>"\']*', re.I)
+INTERNAL = re.compile(r'(?<![a-z0-9.-])(?:[a-z0-9-]+\.)*(?:(?:w?oa|tencent|sogou-inc|tencentyun|wsd|isd|pcg|webdev)\.com|algo\.(?:browser\.)?qq\.com)(?![a-z0-9]|[.-][a-z0-9])', re.I)
+ORG_EMAIL = re.compile(r'(?:mailto:)?[a-z0-9_.+-]+@' + INTERNAL.pattern, re.I)
+PRIVATE_HOST = r'(?:10\.\d{1,3}|192\.168|172\.(?:1[6-9]|2\d|3[01])|100\.(?:6[4-9]|[78]\d|9\d|1[01]\d|12[0-7])|9\.21)(?:\.\d{1,3}){2}(?![\d.])'
+# Stop at Chinese prose, not just whitespace. Exported URLs are often followed
+# directly by a closing parenthesis or the next sentence in the same text node.
+INTERNAL_URL = re.compile(
+    rf'(?:(?<![a-z0-9.\-@])(?:(?:https?:)?//)?{INTERNAL.pattern}|(?:https?:)?//{PRIVATE_HOST})'
+    r'''(?::\d+)?(?:[/?#][^\s<>"'()\u3000-\u303f\u3400-\u9fff\uff01-\uff65]*)?''', re.I)
+# Match a short metadata field, not a whole paragraph that starts like one.
+ATTRIBUTION = re.compile(
+    r'^[ \t]*(?:所属部门|部门|团队介绍|所属团队|作者|联系人|讲师|分享人)[ \t]*[:：][ \t]*'
+    r'[^\s，。；！？、,;:：/()（）<>]{1,60}[ \t]*(?=$|[，,；;])', re.I | re.M)
 COMPANIES = ('腾讯公司', '腾讯云', '腾讯', 'Tencent', '字节跳动', '阿里巴巴', '阿里云', '百度', '搜狗', '美团', '京东', '快手', '脸书', 'Facebook', 'Google', '谷歌', '微软', 'Microsoft', '亚马逊', 'Amazon', '华为', '网易', '鹅厂')
 DEPARTMENTS = ('技术工程事业群', '平台与内容事业群', '互动娱乐事业群', '云与智慧产业事业群', '公共研发运营体系', '互娱增值服务部', 'IEG增值服务部', '资金与数据部', '广告平台与产品部', '社交平台部', '数据平台部', '证券产品部', '在线视频产品部', '研发支撑中心', 'AI基础产品中心', '知识挖掘组', '搜索应用部', '技术架构部', '技术能力提升', '技术&服务藏经阁', 'Delta Space', '增量智坊', 'KM平台', '腾讯iWiki')
 DEPARTMENTS += (
@@ -53,16 +63,23 @@ def digest(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def source_files(root: Path) -> list[Path]:
+def source_files(root: Path, *, allow_empty=False) -> list[Path]:
     if not root.is_dir():
         raise ValueError('Source directory does not exist')
     files = sorted(p for p in root.rglob('*') if p.is_file() and p.suffix.lower() in {'.html', '.htm'}
                    and p.resolve().is_relative_to(root.resolve())
                    and not p.name.startswith('saved_resource')
                    and not any(x.endswith('_files') for x in p.relative_to(root).parts[:-1]))
-    if not files:
+    if not files and not allow_empty:
         raise ValueError('Source directory contains no article HTML files')
     return files
+
+
+def import_inputs(source, repo, category, dry_run):
+    # Lazy import: document classification reuses the HTML topic classifiers.
+    from import_documents import stage_sources
+    count = stage_sources({category: source}, repo, dry_run=dry_run)
+    return source_files(source, allow_empty=bool(count)), count
 
 
 def local_file(url: str, current: Path, root: Path) -> Path | None:
@@ -109,8 +126,8 @@ class Scrubber:
         self.pattern = re.compile('|'.join(alternatives), re.I)
 
     def __call__(self, text: str) -> str:
+        text = ORG_EMAIL.sub('[组织邮箱已移除]', text)
         text = INTERNAL_URL.sub('[内部链接已移除]', text)
-        text = re.sub(r'[\w.+-]+@(?:[\w-]+\.)*(?:tencent|woa|sogou-inc)\.com', '[组织邮箱已移除]', text, flags=re.I)
         return GROUPS.sub('', self.pattern.sub('', text))
 
     def title(self, path: Path) -> str:
@@ -142,7 +159,49 @@ def image_extension(data: bytes) -> str | None:
 
 
 def safe_url(url: str) -> bool:
-    return (url.startswith('#') or urlsplit(url).scheme in {'http', 'https'}) and not INTERNAL.search(urlsplit(url).hostname or '')
+    try:
+        parts = urlsplit(url)
+        decoded = unquote(url)
+        if INTERNAL.search(decoded) or INTERNAL_URL.search(decoded):
+            return False
+        return url.startswith('#') or (parts.scheme in {'http', 'https'} and bool(parts.hostname))
+    except ValueError:
+        return False
+
+
+def clean_references(body, scrub, marker='[内部或本地链接已移除]'):
+    """Redact individual links and attribution lines without removing containers."""
+    # Check bylines before unwrapping: removing a URL can join two unrelated
+    # phrases into something that looks like a single short metadata field.
+    for tag in list(body.find_all(['p', 'blockquote'])):
+        if not tag.parent or tag.find_parent(['pre', 'code', 'kbd', 'samp']):
+            continue
+        if tag.find(['p', 'ul', 'ol', 'pre', 'code', 'table', 'img', 'br', 'a', 'svg', 'math', 'video']):
+            continue
+        text = tag.get_text().strip()
+        if ATTRIBUTION.fullmatch(text) and not INTERNAL.search(text):
+            tag.decompose()
+    for node in list(body.find_all(string=ATTRIBUTION)):
+        if (node.parent.name in {'p', 'blockquote', 'div'}
+                and not node.find_parent(['pre', 'code', 'kbd', 'samp'])
+                and all(s is None or s.name == 'br' for s in (node.previous_sibling, node.next_sibling))
+                and not INTERNAL.search(node)):
+            node.replace_with(ATTRIBUTION.sub('', node))
+    for link in list(body.find_all('a')):
+        if safe_url(str(link.get('href', ''))):
+            continue
+        label = link.get_text()
+        embedded = link.find(['img', 'picture', 'video', 'svg', 'math', 'pre', 'code', 'br'])
+        if not embedded and re.fullmatch(r'https?://[^\s()，。；！？、（）【】\u3400-\u9fff]+', label.strip(), re.I):
+            link.replace_with(marker)
+        elif not embedded and (INTERNAL_URL.search(label) or ORG_EMAIL.search(label)):
+            # Some editors split a single URL across several styled spans.
+            link.replace_with(NavigableString(label))
+        else:
+            link.unwrap()
+    body.smooth()
+    for node in list(body.find_all(string=True)):
+        node.replace_with(NavigableString(scrub(str(node))))
 
 
 def restore_markdown_previews(body, content_path: Path, source: Path):
@@ -190,19 +249,7 @@ def clean_dom(body, scrub: Scrubber):
     for span in list(body.find_all(['span', 'font'])):
         span.unwrap()
     body.smooth()
-    for tag in list(body.find_all(['p', 'blockquote'])):
-        if tag.parent:
-            text = tag.get_text(' ', strip=True)
-            if re.match(r'^(?:所属部门|部门|团队介绍|所属团队|From)\s*[:：]', text, re.I) or ('K吧' in text and '分享' in text):
-                tag.decompose()
-    for link in list(body.find_all('a')):
-        if not safe_url(str(link.get('href', ''))):
-            if link.get_text(strip=True).startswith(('http:', 'https:')):
-                link.replace_with('[内部或本地链接已移除]')
-            else:
-                link.unwrap()
-    for node in list(body.find_all(string=True)):
-        node.replace_with(NavigableString(scrub(str(node))))
+    clean_references(body, scrub)
     svg_attrs = {'d', 'viewbox', 'xmlns', 'xmlns:xlink', 'x', 'y', 'x1', 'x2', 'y1', 'y2', 'cx', 'cy', 'r', 'rx', 'ry', 'points', 'transform', 'width', 'height', 'fill', 'stroke', 'stroke-width', 'id', 'href', 'xlink:href', 'preserveaspectratio'}
     math_attrs = {'display', 'mathvariant', 'columnalign', 'rowspacing', 'columnspacing', 'displaystyle'}
     for tag in body.find_all(True):
@@ -360,9 +407,11 @@ def run(source: Path, repo: Path, dry_run: bool = False, *, post_root: Path = PO
         category_label: str = '算法', classify_title=classify, scrubber_class=Scrubber,
         prepare_body=None, map_topic=None) -> dict:
     source = source.expanduser().resolve()
-    files = source_files(source)
+    files, documents = import_inputs(source, repo, post_root.name, dry_run)
     scrub = scrubber_class(files)
     report = {'sources': len(files), 'articles': [], 'skipped': [], 'topics': {}, 'images': {}, 'files': {}}
+    if documents:
+        report['review_documents'] = documents
     stats, topics = Counter(), Counter()
     with tempfile.TemporaryDirectory(prefix='logbook-algorithm-') as temp:
         stage = Path(temp)
@@ -392,6 +441,9 @@ def run(source: Path, repo: Path, dry_run: bool = False, *, post_root: Path = PO
             write_post(stage, rel, title, topic, path, body, category_label)
             topics[topic] += 1
             report['articles'].append({'id': identity, 'title': title, 'path': rel.as_posix(), 'source_chars': original_chars, 'output_chars': len(body.get_text(strip=True)), 'images': dict(article_images)})
+        if not report['articles'] and documents:
+            # A folder of slides or PDF viewer shells is not an empty replacement collection.
+            return report
         if not report['articles']:
             raise ValueError('No extractable articles; existing outputs left untouched')
         report['topics'] = dict(sorted(topics.items()))

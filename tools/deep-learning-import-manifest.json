@@ -35,7 +35,7 @@
       "title": "2021年下半年-AutoML赋能内容理解和推荐体验",
       "path": "source/_posts/deep-learning/2021年下半年-AutoML赋能内容理解和推荐体验.md",
       "source_chars": 5504,
-      "output_chars": 5180,
+      "output_chars": 5098,
       "images": {
         "image_references": 16,
         "resolved_images": 16
@@ -175,7 +175,7 @@
       "title": "「博通」平台上线，懂内容，更懂你！",
       "path": "source/_posts/deep-learning/「博通」平台上线，懂内容，更懂你！.md",
       "source_chars": 11215,
-      "output_chars": 11120,
+      "output_chars": 11113,
       "images": {
         "image_references": 35,
         "resolved_images": 35
@@ -215,7 +215,7 @@
       "title": "MBPN：基于多分支递进学习的大规模细粒度视频标签识别",
       "path": "source/_posts/deep-learning/MBPN：基于多分支递进学习的大规模细粒度视频标签识别.md",
       "source_chars": 12356,
-      "output_chars": 12205,
+      "output_chars": 12212,
       "images": {
         "image_references": 35,
         "resolved_images": 35
@@ -225,7 +225,7 @@
       "title": "MMTL：Multimodal Topic Learning for Video Recommendation--多模态视频主题挖掘技术详解",
       "path": "source/_posts/deep-learning/MMTL：Multimodal Topic Learning for Video Recommendation--多模态视频主题挖掘技术详解.md",
       "source_chars": 8567,
-      "output_chars": 8502,
+      "output_chars": 8509,
       "images": {
         "image_references": 27,
         "resolved_images": 27
@@ -432,7 +432,7 @@
       "title": "基于venus和无量部署推荐系统(DSSM召回+DeepFM精排)",
       "path": "source/_posts/deep-learning/基于venus和无量部署推荐系统(DSSM召回+DeepFM精排).md",
       "source_chars": 4586,
-      "output_chars": 4697,
+      "output_chars": 4699,
       "images": {
         "image_references": 11,
         "resolved_images": 10,
@@ -980,7 +980,7 @@
     "source/_posts/deep-learning/2018年下半年技术突破奖-无量项目.md": "0b1e354351a321e1bcc55bba0063cc8984be0cfb5ff04b925e99bff3c58a6f01",
     "source/_posts/deep-learning/2020年下半年-无量深度学习系统项目团队.md": "4777372b4ab370cce9b97fab3c41310779af23803c530716dec431048ef4bd7d",
     "source/_posts/deep-learning/2021QQ浏览器AI算法大赛（AIAC）多模态视频相似度 Lemon_Videos 打榜方案（代码已开源）.md": "5980102f8e3e851a300a9d72a03b63516616d5648fdb8e1afd553250204d0c63",
-    "source/_posts/deep-learning/2021年下半年-AutoML赋能内容理解和推荐体验.md": "67c7e6d3a4e9230cbf5437a75a831a8d38e5454ef04f31e3915367858550f3c2",
+    "source/_posts/deep-learning/2021年下半年-AutoML赋能内容理解和推荐体验.md": "f02a4a6bcc70988212445f3c6d88c45d97411de29f29ed973a77aa00443cf9de",
     "source/_posts/deep-learning/2021广告算法大赛（TAAC）—— 多模态视频广告标签 Lemon_Videos打榜方案（代码已开源）.md": "249cc3546c95893e7c211f253e66d136e30c3e12e3fef630fe7ba6e9adc061f1",
     "source/_posts/deep-learning/AI如何深化视频语义特征？探索多模态联合学习的五种方法.md": "a182b5a5028dc6b01a9698eea3159936a59f5056bf39d39f7c5fdacad5c3f913",
     "source/_posts/deep-learning/AUC的上限与模型性能的提升.md": "08969279ad30c6d84b9927526a80eb22d90017070fd71c8018858a4bc408e50c",
@@ -988,8 +988,8 @@
     "source/_posts/deep-learning/GNN 社交推荐在业务的应用.md": "49170a8119900a4ef7113d95a66c451697170a727dc07df4b62d0cd16f10e4d5",
     "source/_posts/deep-learning/HunYuan_tvr——面向层次化、细粒度、高精度的跨模态视频检索技术.md": "ea889355c0d2e3a7c20692ad40f74ec4ead8309345972dd11535474544d65cbd",
     "source/_posts/deep-learning/Label Smoothing和Mixup：两种提高图像分类准确率的方法.md": "d5e4adc1491835cda2a4529b4ca5f4380c8fd21bb6864d7959f122b48f1d79ec",
-    "source/_posts/deep-learning/MBPN：基于多分支递进学习的大规模细粒度视频标签识别.md": "58ec1ab3a9be493c9b8ae70ea4d81cd61ca91a8549ad73c2d6ecff7dcc237c16",
-    "source/_posts/deep-learning/MMTL：Multimodal Topic Learning for Video Recommendation--多模态视频主题挖掘技术详解.md": "34e294d2248ade84f5071382c573d1b4c6bd7c13e9066bb40cf3d824d1d63650",
+    "source/_posts/deep-learning/MBPN：基于多分支递进学习的大规模细粒度视频标签识别.md": "d505945b5f4b7674722c962f83b7c9e88825dbad00f6fcf3262ab627b55655f5",
+    "source/_posts/deep-learning/MMTL：Multimodal Topic Learning for Video Recommendation--多模态视频主题挖掘技术详解.md": "83971a6f82d73c71d36ef065005347298c7cc026feed3e6219c5322c556167cc",
     "source/_posts/deep-learning/PlatoGL on DKR_实时GNN推荐算法的落地实践.md": "0c20762a3385852d7c239e963e986e9a61aa2574f49ab2d411646c2a1140ef6e",
     "source/_posts/deep-learning/QQ浏览器：小说召回中的DSSM模型优化实践（一）.md": "50006222ea3ec97807d5c96274a7bbf45fc0d4f032ef06d9d270eb3ebda12c71",
     "source/_posts/deep-learning/QQ浏览器：小说召回中的DSSM模型优化实践（三）.md": "07c412487756aa80c7af551d0a55ba70a473efa157ba56d9074b10356693790a",
@@ -997,7 +997,7 @@
     "source/_posts/deep-learning/Transformer：加速、长依赖、序列预测.md": "d9bd022f1f8fadcdbe1528dadcf8bddf6c84bfac40b67414996addca4e710106",
     "source/_posts/deep-learning/User Embedding 在新闻推荐中的应用.md": "bc406c294336e1fa5ec5a7a42971b4b9ca1b0e10d5789d57fd031354e0252ddc",
     "source/_posts/deep-learning/——聊聊机器学习中特征工程的实用技巧.md": "0ae1f543834b16da89f025121deafad846b396182304af7d3c2a49cef64d9718",
-    "source/_posts/deep-learning/「博通」平台上线，懂内容，更懂你！.md": "29330538fed86ef824669b80bb05c5612b789dcf6342f0ea16281d383f4649b0",
+    "source/_posts/deep-learning/「博通」平台上线，懂内容，更懂你！.md": "e9835242473c5ab463af8b00e7ed1a33ca4c4793f45eaa78cce636e4e586e23a",
     "source/_posts/deep-learning/下一代广告系统-召回大模型精进.md": "5772c4a0d2533606526f20486ebfa0b974070c478b3bbec446cc8aba0082b650",
     "source/_posts/deep-learning/下一代广告系统pCTR大模型-多场景建模技术方案.md": "bac4f6dd4f601bf9a2a5f9dddc9991feff6422bba69d714a146742a4cffe9584",
     "source/_posts/deep-learning/下一代广告系统pCVR大模型-多维度Embedding建模.md": "48c9a88c1f9f5b7e30d1ac721edaabf39964963d3009a55be9e37545b190156b",
@@ -1005,7 +1005,7 @@
     "source/_posts/deep-learning/图像多标签识别探索.md": "0f38cbe829bc1f21a00156eba9029978cb6d138524cbd57e96f79b246a052b52",
     "source/_posts/deep-learning/基于ModelZoo快速开发高效无量推荐模型.md": "58a0819fef0539df057441dd430e626b33dce2c8119d4bd41a7e4499711a8725",
     "source/_posts/deep-learning/基于UniGraph的GNN探索与实践：画像中台画像挖掘场景.md": "1d264e171e8299572a117bd07c7af8e50afac8282a193b9979f1042c163cb84f",
-    "source/_posts/deep-learning/基于venus和无量部署推荐系统(DSSM召回+DeepFM精排).md": "38b4145f4fb0beaa17cfc47b867b0337d6b1fc53c3f3886bbfb7c06778ae029e",
+    "source/_posts/deep-learning/基于venus和无量部署推荐系统(DSSM召回+DeepFM精排).md": "555ce0b0509a0d7f3f89b9490fb7fa69aea59b7150f0235534681ebc94ab321c",
     "source/_posts/deep-learning/基于多模态的内容算法模型综述.md": "7e56eae6b994733ae3cda6de5bb028e743c7b606a9a30498ed6858966b455e65",
     "source/_posts/deep-learning/基于异构网络表征的推荐算法.md": "1b80aa4705746e47b54c97d481f51d0ae03f83dc0867d83b6db3b40e74570059",
     "source/_posts/deep-learning/基于推荐的多任务学习&工业界应用.md": "94afcfcea2c34d44071f44ee3a2154073c71fe118c5da40e2bc8c5a5be0c5767",

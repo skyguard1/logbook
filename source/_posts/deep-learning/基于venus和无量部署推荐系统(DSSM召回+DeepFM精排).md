@@ -188,9 +188,7 @@ for slot_id in model_slots:
 <h1>5.客户端调用</h1>
 <p>在客户端代码中，我们编写如下流程：</p>
 <p>读取特征-&gt;请求召回模型服务返回user vector-&gt;从elasticfaiss中查询距离最近的100个item vector-&gt;请求精排模型打分服务-&gt;返回打分最高的10个item; </p>
-<p>代码见</p>
-<p>[内部或本地链接已移除]</p>
-<p>[内部或本地链接已移除]</p>
+<p>上述流程的示例代码分为 Go 版本和 Python 版本。</p>
 <p><img alt="" loading="lazy" src="/logbook/images/deep-learning/1fca834730620b5ef9d9.png"/></p>
 <p></p>
 <p>至此，一个完整而简单的推荐系统就搭建完成了。</p> 

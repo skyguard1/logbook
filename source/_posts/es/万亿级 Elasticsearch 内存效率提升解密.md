@@ -7,7 +7,7 @@ categories:
 
 <h1 id="万亿存储-开源协同">万亿存储，开源协同</h1>
 
-<p style=""><br>
+<p style=""><img src="/logbook/images/restored/ceed7a4f639d08179689.png" alt="图 1" width="2414" height="1188" loading="lazy" decoding="async"><br>
 Elasticsearch（ ES ）是一款功能强大的开源分布式实时搜索引擎，在日志分析（主要应用场景）、企业级搜索、时序分析等领域有广泛应用，几乎是各大公司搜索分析引擎的开源首选方案。<br>
 Tencent ES 是内核级深度优化的 ES 分支，持续地进行高可用、高性能、低成本等全方位优化，已支撑的单集群规模达到千级节点、万亿级吞吐。Tencent ES 已在公司内部开源，同时也积极贡献开源社区，截止目前已向社区提交 PR 25+。<br>
 
@@ -20,22 +20,22 @@ Tencent ES 是内核级深度优化的 ES 分支，持续地进行高可用、�
 <ul>
 <li>数据量大，成本是主要诉求：我们大批线上大客户，数据量在几百 TB 甚至 PB 级，单集群占用几百台机器。如此规模的数据量，带来了较高的成本，甚至有些客户吐槽，日志的存储成本已超越产品自身的成本。</li>
 <li style="">数据访问冷热特性明显：如下图所示，日志访问近多远少，历史极少访问却占用大量成本。<br>
-</li>
+<img src="/logbook/images/restored/5d19289a885a6a3ad392.png" alt="图 2" width="658" height="450" loading="lazy" decoding="async"></li>
 </ul>
 
 <h2 id="分析-成本瓶颈在哪里-堆内存使用率过高">分析：成本瓶颈在哪里：堆内存使用率过高</h2>
 
-<p style=""><br>
+<p style=""><img src="/logbook/images/restored/d5786add2bb563c5966e.png" alt="图 3" width="1268" height="302" loading="lazy" decoding="async"><br>
 我们对线上售卖的集群做硬件成本分析后，发现成本主要在磁盘和内存。<br>
 为了降低磁盘成本，我们采取冷热分离、Rollup、备份归档、数据裁剪等多种方式降成本。在冷热分离的集群，我们通过大容量的冷存储机型，来存储历史数据，使得磁盘成本下降 60% 左右。<br>
-<br>
+<img src="/logbook/images/restored/82cde1bf0eaf77c6c467.png" alt="图 4" width="1704" height="294" loading="lazy" decoding="async"><br>
 问题也随之而来：如上图所示，大容量的冷机型，存在磁盘使用率过低的问题（ 40 % 以下），原因是堆内存使用率过高了（ 70 % 左右），制约磁盘使用率无法提升。（其中单节点磁盘使用率 40%，约 13TB 左右，这已经是 Tencent ES 优化后的效果，源生只能支持到5 TB 左右）<br>
 所以，为了提升低成本的冷机型磁盘使用率，同时也为了降低内存成本，我们需要降低 ES 的堆内存使用率。</p>
 
 <h2 id="堆内存使用率为什么会高-">堆内存使用率为什么会高？</h2>
 
 <p style="">ES 是通过 JAVA 语言编写的，在介绍如何降低堆内存使用率之前，先了解下 JAVA 的堆内存：<br>
-</p>
+<img src="/logbook/images/restored/fe26310137cb76ed4b62.png" alt="图 5" width="1802" height="156" loading="lazy" decoding="async"></p>
 
 <ul>
 <li>堆内存就是由 JVM （JAVA 虚拟机）管理的内存。建立在堆内存中的对象有生命周期管理机制，由垃圾回收机时自动回收过期对象占用的内存。</li>
@@ -74,7 +74,7 @@ Tencent ES 是内核级深度优化的 ES 分支，持续地进行高可用、�
 <h2 id="什么是 FST -">什么是 FST ？</h2>
 
 <p style="">在介绍具体的方案前，先来了解下 FST 到底是什么。<br>
-<br>
+<img src="/logbook/images/restored/897ebcafac1c12f77f8e.png" alt="图 6" width="2290" height="768" loading="lazy" decoding="async"><br>
 如上图所示，ES 底层存储采用 Lucene（搜索引擎），写入时会根据原始数据的内容，分词，然后生成倒排索引。<br>
 查询时，先通过查询倒排索引找到数据地址（DocID）），再读取原始数据（行存数据、列存数据）。<br>
 但由于 Lucene 会为原始数据中的每个词都生成倒排索引，数据量较大。所以倒排索引对应的倒排表被存放在磁盘上。这样如果每次查询都直接读取磁盘上的倒排表，再查询目标关键词，会有很多次磁盘 IO，严重影响查询性能。<br>
@@ -118,7 +118,7 @@ Tencent ES 是内核级深度优化的 ES 分支，持续地进行高可用、�
 
 <h3 id="解决方案二- 将 FST 从堆内存-OnHeap-移到堆外内存-OffHeap-">解决方案二： 将 FST 从堆内存（OnHeap）移到堆外内存（OffHeap）</h3>
 
-<p style=""><br>
+<p style=""><img src="/logbook/images/restored/fb97e2ce1c0547573279.png" alt="图 7" width="2180" height="1006" loading="lazy" decoding="async"><br>
 将 FST 从堆内存（OnHeap）移到堆外内存（OffHeap），几乎可以完全释放 FST 在堆内存占据的使用空间，这也是 JAVA 实践方向上一个普遍使用的方案。对于 JAVA 的堆内存不足，将部分内存移到堆外内存（OffHeap）的问题，ES 社区 和 其他 JAVA 系产品都有相应的解决方案。</p>
 
 <ol>
@@ -171,7 +171,7 @@ HBase的方案是，在堆外搭建一个Cache，将其一部分堆内存（Buck
 
 <h3 id="总体架构">总体架构</h3>
 
-<p style=""><br>
+<p style=""><img src="/logbook/images/restored/3825d3499b6553a95696.png" alt="图 8" width="2036" height="1478" loading="lazy" decoding="async"><br>
 在实现 OffHeap 方案的初期，我们的架构如上图所示。<br>
 先来看下源生逻辑是怎样访问 FST 的：</p>
 
@@ -188,7 +188,7 @@ HBase的方案是，在堆外搭建一个Cache，将其一部分堆内存（Buck
 </ul>
 
 <p style="">将两种方案做个对比，如下表所示：<br>
-<br>
+<img src="/logbook/images/restored/6c26b29a66eac95235af.png" alt="图 9" width="1766" height="600" loading="lazy" decoding="async"><br>
 那么可以总结出 Tencent ES 优化后的 FST 访问逻辑的优势和劣势：</p>
 
 <ul>
@@ -203,14 +203,14 @@ HBase的方案是，在堆外搭建一个Cache，将其一部分堆内存（Buck
 
 <p style="">ES 源生逻辑访问 FST 只支持堆内的操作，怎样做到让它能直接访问堆外的数据呢？<br>
 为此，我们做了两方面优化：<br>
-</p>
+<img src="/logbook/images/restored/6398185cb3d677bc8399.png" alt="图 10" width="1290" height="840" loading="lazy" decoding="async"></p>
 
 <ul>
 <li>OffHeap LRU Cache： 改造读数据逻辑，Cache 只返回数据地址，封装为一个 Buffer，堆内只存数据地址，这样就把 FST 的访问从先拷贝至 OnHeap 再访问优化为直读 OffHeap 内存。</li>
 <li>ES：重构 FST 读写逻辑，实现 FST 访问直读 OffHeap 内存：</li>
 <li>FST 抽象为一个 FST Buffer，对外提供 FST 形式的各种访问接口。内部实现按 FST 的数据结构读取 OffHeap Buffer的逻辑，作为访问 OffHeap FST 的代理。</li>
 <li style="">将 ES 访问 FST 的所有链路全部改造为 FST Buffer 接口的形式，优化 FST 的读写路径如下所示：<br>
-</li>
+<img src="/logbook/images/restored/0ee890c95412ed587a82.png" alt="图 11" width="1436" height="754" loading="lazy" decoding="async"></li>
 </ul>
 
 <p>经过上述优化，把 FST 的数据访问由 1 次 Copy 优化为 0 Copy，实现了全链路零拷贝 OffHeap FST 访问逻辑。同时也将 FST 的数据写入从 2 次 Copy 优化为 1 次 Copy。读写性能损耗从 20%+ 下降至 7%。<br>
@@ -222,14 +222,14 @@ HBase的方案是，在堆外搭建一个Cache，将其一部分堆内存（Buck
 Perf分析后发现，Hot 堆栈是 OffHeap Cache 计算Hash、校验 Key 等逻辑。为什么会有频繁读 Cache 的操作呢？我们分析 Lucene 的源码发现，在高并发读写时，一次读写入上千条数据，则会有读 Cache 上千次。例如，一个 bulk update 写入 3000条数据，3 分片，每个分片大概有 1000 条数据 update 操作，那么就有 1000 次读 Cache 的逻辑。而这 1000 次读 Cache，基本上是读的同一个 Key （_id 对应的 Key），能否做到让这 1000 次查询的 Key，稍微缓存一会，防止那么多次读 Cache 的操作呢？</p>
 
 <p style=""><strong>我们的优化方案是：OnHeap + OffHeap 的两级 Cache 架构，降低 OffHeap Cache 访问频率。</strong> 而堆内的 Cache 一定要轻量，最少的占用 OnHeap 内存，否则就违背了我们要将 FST 从 OnHeap 移出去的初衷。所以，我们最终选用堆内的弱引用机制（ WeakRefrence ）来缓存 OffHeap FST 的指针，作为 OnHeap 的轻量级 Cache，利用 JVM 的 GC 自动释放无效的弱引用，同时堆外内存。<br>
-<br>
+<img src="/logbook/images/restored/e12cf7163a1a4af3d390.png" alt="图 12" width="878" height="560" loading="lazy" decoding="async"><br>
 相比于直接设置一个 OnHeap Cache，弱引用有占用内存小，避免拷贝等优势。<br>
-<br>
+<img src="/logbook/images/restored/3365c319ce4914c7d88e.png" alt="图 13" width="1342" height="240" loading="lazy" decoding="async"><br>
 这样我们访问 FST 的逻辑，会先查询堆内的各个查询共享的 WeakRefrence，当其已经被释放时，才会访问 OffHeap Cache。这样就大大降低了 OffHeap Cache 的访问频率。<br>
-<br>
+<img src="/logbook/images/restored/1e61346a3273f2de7251.png" alt="图 14" width="1748" height="1182" loading="lazy" decoding="async"><br>
 这里的挑战是，两级Cache，key的关联释放问题。JVM GC时会销毁 WeakRefrence 对应的 OnHeap 对象，但 Java 无析构函数，无法自动释放堆外指针。而我们期望，在堆内的 WeakRefrence 释放时，同时释放堆外指针，从而对 OffHeap Cache 的 Key 的引用计数减一，使其可以根据 LRU 规则自动回收无效的 FST 数据。<br>
 深入分析 JAVA 垃圾回收、弱引用机制后，发现可以通过注册一个 WeakRefrence Queue，在 WeakRefrence 释放前，可以捕获到它。进而改造 WeakRefrence的数据结构，使其在被捕获后，对 OffHeap Cahe 的 Key 引用计数减一，然后才被回收。<br>
-<br>
+<img src="/logbook/images/restored/ca04ce87962835f6cfa4.png" alt="图 15" width="1122" height="920" loading="lazy" decoding="async"><br>
 经过上述 OnHeap WeakRefrence + OffHeap LRU Cache 两级 Cache 架构的优化后，高并发读写性能基本与源生逻辑持平。</p>
 
 <h3 id="其他优化点">其他优化点</h3>
@@ -256,13 +256,13 @@ Perf分析后发现，Hot 堆栈是 OffHeap Cache 计算Hash、校验 Key 等逻
 <h3 id="压测效果">压测效果</h3>
 
 <p style="">通过 ES 官方 Benchmark 工具 ES Rally 压测，结果如下：<br>
-</p>
+<img src="/logbook/images/restored/765aab4d514eb3489441.png" alt="图 16" width="1974" height="1118" loading="lazy" decoding="async"></p>
 
 <h3 id="线上效果">线上效果</h3>
 
 <p style="">根据线上集群的实际运行效果看，当开启OffHeap功能后，集群整体平均JVM的内存使用率从 70%+ 下降 至 30% 左右。<br>
-</p>
+<img src="/logbook/images/restored/c4bc03f339134044f92f.png" alt="图 17" width="1208" height="1026" loading="lazy" decoding="async"></p>
 
 <p style="">Tencent ES 将持续地进行高可用、高性能、低成本等全方位优化：可用性方面，将提升 ES 的故障自愈能力、故障自动分析诊断，达到零接触运维的目标；高性能方面，将进一步提升 ES 的海量数据实时分析能力；低成本方面，将提供存储与计算分离的能力，基于自研的共享文件系统 CFS，进一步缩减成本。<br>
 最后，欢迎各位对 ES 内核技术有兴趣的同学扫描下方的二维码与我们展开交流，同时也欢迎大家在体验 CES 云服务。<br>
-</p>
+<img src="/logbook/images/restored/81f3f7f0f7367ac7202c.png" alt="图 18" width="768" height="446" loading="lazy" decoding="async"></p>

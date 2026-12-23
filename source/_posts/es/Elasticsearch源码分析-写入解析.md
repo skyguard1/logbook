@@ -10,14 +10,14 @@ categories:
 <p>&nbsp; &nbsp; &nbsp; 对于ES的写入，我们主要关心写入的实时性及可靠性。本文将通过源码来探索ES写入的具体流程。</p>
 <h2>2. 分布式写入流程</h2>
 <p>&nbsp; &nbsp; &nbsp; &nbsp;ES的写入模型参考了微软的<span style="color:#444444;font-family:&#39;Open Sans&#39;, helvetica;font-size:16px;font-style:normal;font-weight:400;letter-spacing:normal;text-indent:0px;text-transform:none;white-space:normal;word-spacing:0px;background-color:#ffffff;display:inline !important;float:none;"><span>&nbsp;</span></span><a href="https://www.microsoft.com/en-us/research/publication/pacifica-replication-in-log-based-distributed-storage-systems/" style="box-sizing:border-box;background-color:#ffffff;color:#00a9e5;text-decoration:none;font-weight:400;font-family:&#39;Open Sans&#39;, helvetica;font-size:16px;font-style:normal;letter-spacing:normal;text-indent:0px;text-transform:none;white-space:normal;word-spacing:0px;">PacificA</a>协议。写入操作必须在主分片上面完成之后才能被复制到相关的副本分片，如下图所示&nbsp;：</p>
-<p style="">&nbsp; &nbsp;</p>
+<p style="">&nbsp; &nbsp;<img src="/logbook/images/restored/a3542083db79018ae04c.png" alt="图 1" width="695" height="285" loading="lazy" decoding="async"></p>
 <p>&nbsp; &nbsp; &nbsp; 写操作一般会经历三种节点：协调节点、主分片所在节点、从分片所在节点。上图中NODE1可视为协调节点，协调节点接收到请求后，确定写入的文档属于分片0，于是将请求转发到分片0的主分片所在的节点NODE3，NODE3完成写入后，再将请求转发给分片0所属的从分片所在的节点NODE1和NODE2，待所有从分片写入成功后，NODE3则认为整个写入成功并将结果反馈给协调节点，协调节点再将结果返回客户端。</p>
 <p>&nbsp; &nbsp; &nbsp;上述为写入的大体流程，整个流程的具体细节，下面会结合源码进行解析。</p>
 <h2>3. 写入源码分析</h2>
 <p>&nbsp; &nbsp; &nbsp; ES的写入有两种方式一种是逐个文档写入（index），另一种是多个文档批量写入（bulk）。对于这两种写入方式，ES都会将其转换为bulk写入。本节，我们就以bulk写入为例，根据代码执行主线来分析ES写入的流程。</p>
 <h3>3.1 bulk请求分发</h3>
 <p>&nbsp; &nbsp; &nbsp; ES对用户请求一般会经过两层处理，一层是Rest层，另一层是Transport层。Rest层主要进行请求参数解析，Transport层则进行实际用户请求处理。在每一层请求处理前都有一次请求分发，如下图所示：</p>
-<p style=""></p>
+<p style=""><img src="/logbook/images/restored/43a31db5c63817ec682e.png" alt="图 2" width="884" height="163" loading="lazy" decoding="async"></p>
 <p>&nbsp; &nbsp; &nbsp; 客户端发送的http请求由HttpServerTransport初步处理后进入RestController模块，在RestController中进行实际的分发过程：</p>
 <div>
 <pre><code>public void dispatchRequest(RestRequest request, RestChannel channel, ThreadContext threadContext) {

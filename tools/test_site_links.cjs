@@ -34,6 +34,14 @@ assert.equal(sample('pre a,script').length, 0);
 assert.match(sample('body').text(), /还有后文/);
 assert.doesNotMatch(sample.html(), /\.oa\.com|内部或本地/);
 assert.doesNotMatch(cleanArticle('[内部或本地链接已移除]'.repeat(2), options).content, /href=/);
+const intact = load(cleanArticle('<p>原理</p><blockquote>使用 https://km.oa.com/x（Go 版本）</blockquote>' +
+  '<p>地址 https://km.woa.com/x后续说明</p><p>示例 https://10.1.2.3/docs。下一步</p>').content);
+assert.match(intact('body').text(), /原理使用 （Go 版本）地址 后续说明示例 。下一步/);
+const adjacent = cleanArticle('<p>取出队首，依次检查 //192.168.0.1，https://10.1.2.3再执行 fetch()。' +
+  '<a href="https://example.org/docs">https://example.org/docs（公开版）</a>余下元素继续入队。</p>');
+assert.match(adjacent.content, /href="https:\/\/example.org\/docs"/);
+assert.doesNotMatch(adjacent.content, /192\.168|10\.1\.2/);
+assert.match(adjacent.summary, /取出队首.*再执行 fetch\(\)。\（公开版\）余下元素继续入队。/);
 
 const dir = path.resolve(__dirname, '../public');
 const read = file => fs.readFileSync(path.join(dir, file), 'utf8');
