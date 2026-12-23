@@ -924,7 +924,7 @@
       "title": "推荐中台全流程接入文档",
       "path": "source/_posts/algorithm/模型训练与推理/推荐中台全流程接入文档--a33cc67946.md",
       "source_chars": 5134,
-      "output_chars": 5090,
+      "output_chars": 5086,
       "images": {
         "image_references": 24,
         "resolved_images": 24
@@ -1351,7 +1351,7 @@
     "source/_posts/algorithm/模型训练与推理/基于Tensorflow的Wide&Deep模型推理性能优化--dd0309b13f.md": "29186b8e59b42b50e489afde2456ae64a1436f7eadfb9321b46c9d854f517c16",
     "source/_posts/algorithm/模型训练与推理/大规模稀疏模型在线推理服务 —— Gauss 在视频号的实践--5d3ab10e8d.md": "a81562dfd755df09477246504915701f3a5fec45c187d957a4855d3c9a81889f",
     "source/_posts/algorithm/模型训练与推理/手把手教tf serving在线打分BERT模型全流程--fc3ad67ea2.md": "f4677124da0fc96a987a3bf28967b075d4753ac9b0006e13a7ab7b2d090f6afd",
-    "source/_posts/algorithm/模型训练与推理/推荐中台全流程接入文档--a33cc67946.md": "a6322996ad3d700c4f44332b8890a48b9da53130825e74db962ebc15fb406c5e",
+    "source/_posts/algorithm/模型训练与推理/推荐中台全流程接入文档--a33cc67946.md": "aa05f38f630c7be7625ea8ff875910cddb24e6f07150e886f9851cc4c6a40efe",
     "source/_posts/algorithm/模型训练与推理/推荐全链路----精排召回一致性与无量实践--d193c99292.md": "a224232f3edaf5bffccec8b4f1adf42ae1c93e6c8fff41ddfbaf1b971edbd851",
     "source/_posts/algorithm/模型训练与推理/玩转TensorFlow--在TeslaML与1.0共舞--63fbd8d130.md": "548b49eb31400a09871e9aaadf6864b41250f36f421579b80ab4ecfc3e88346c",
     "source/_posts/algorithm/模型训练与推理/自适应混合精度设计--3622efbe0f.md": "7747bed271acfd2a0d726f5d82f468dbbc375449c849144d43a3f72bea1ce56a",

@@ -340,7 +340,7 @@ z：表示时区
 
 <p>ES 一直在索引管理这块进行优化迭代，从6.7版本推出了索引生命周期管理（Index Lifecycle Management ，简称ILM)机制，是目前官方提供的比较完善的索引管理方法。所谓 Lifecycle(生命周期)是把索引定义了四个阶段：</p>
 
-<p style=""></p>
+<p style=""><img src="/logbook/images/restored/e934e44f2d6baaa38d75.png" alt="图 1" width="977" height="190" loading="lazy" decoding="async"></p>
 
 <ul>
 <li>Hot：索引可写入，也可查询，也就是我们通常说的热数据，为保证性能数据通常都是在内存中的</li>
@@ -359,7 +359,7 @@ z：表示时区
 
 <p>例如下面这个策略</p>
 
-<p style=""></p>
+<p style=""><img src="/logbook/images/restored/cb40e68902435b926429.png" alt="图 2" width="2900" height="2642" loading="lazy" decoding="async"></p>
 
 <ul>
 <li>暂时只配置了 Hot 阶段</li>
@@ -716,9 +716,9 @@ z：表示时区
 
 <p>近期推出的作业统计功能，可以指定时间段+指定科目动态给出排名，有效提高了学生答题的积极性。在功能的实现上如果用传统的 SQL + KV 的方式实现成本比较高，要做到高性能也需要花不少精力，借助 ES 强大的统计聚合能力大大降低了开发成本，实现了需求的快速上线。</p>
 
-<p style=""></p>
+<p style=""><img src="/logbook/images/restored/56160ab3041275e9c242.png" alt="图 3" width="2848" height="2024" loading="lazy" decoding="async"></p>
 
-<p style=""></p>
+<p style=""><img src="/logbook/images/restored/5b9be9979e1cd8ef2569.png" alt="图 4" width="3004" height="2026" loading="lazy" decoding="async"></p>
 
 <h3 id="5-2 数据量评估">5.2 数据量评估</h3>
 
@@ -748,9 +748,9 @@ z：表示时区
 <li>单个分片最大大小 10GB</li>
 </ul>
 
-<p style=""></p>
+<p style=""><img src="/logbook/images/restored/3e32324937e0b6986c0a.png" alt="图 5" width="1652" height="1294" loading="lazy" decoding="async"></p>
 
-<p style=""></p>
+<p style=""><img src="/logbook/images/restored/abc1bc145bde2e99d026.png" alt="图 6" width="3050" height="1690" loading="lazy" decoding="async"></p>
 
 <h3 id="5-5 实际耗时情况">5.5 实际耗时情况</h3>
 
@@ -760,7 +760,7 @@ z：表示时区
 <li>聚合：200ms 以内</li>
 </ul>
 
-<p style=""></p>
+<p style=""><img src="/logbook/images/restored/5d9658226ef458ade9fd.png" alt="图 7" width="2146" height="920" loading="lazy" decoding="async"></p>
 
 <h2 id="参考链接">参考链接</h2>
 

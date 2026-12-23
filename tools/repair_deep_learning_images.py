@@ -18,8 +18,8 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 from import_km_html import build_front_matter, clean_title, safe_filename
 from import_algorithm_html import (
-    REPO, DROP, Scrubber, clean_dom, copy_images, digest, extract,
-    publish_stage, site_root, source_files,
+    REPO, DROP, Scrubber, clean_dom, copy_images, digest, extract, import_inputs,
+    publish_stage, site_root,
 )
 
 POSTS = Path('source/_posts/deep-learning')
@@ -70,7 +70,12 @@ def backup_posts(repo: Path, baseline: dict):
 
 def run(source: Path, repo: Path, adopt: bool = False, dry_run: bool = False):
     source, repo = source.expanduser().resolve(), repo.resolve()
-    files = source_files(source)
+    files, documents = import_inputs(source, repo, POSTS.name, dry_run)
+    report = {'sources': len(files), 'articles': [], 'skipped': [], 'images': {}, 'files': {}}
+    if documents:
+        report['review_documents'] = documents
+        if not files:
+            return report
     baseline = legacy_baseline(repo, adopt)
     scrub = Scrubber(files)
     existing = sorted((repo / POSTS).rglob('*.md'))
@@ -80,7 +85,6 @@ def run(source: Path, repo: Path, adopt: bool = False, dry_run: bool = False):
             target = repo / name
             if target.exists() and digest(target.read_bytes()) != expected:
                 raise ValueError(f'Refusing to replace an edited generated file: {name}')
-    report = {'sources': len(files), 'articles': [], 'skipped': [], 'images': {}, 'files': {}}
     stats = Counter()
     seen, matched = set(), set()
     with tempfile.TemporaryDirectory(prefix='logbook-deep-repair-') as temp:

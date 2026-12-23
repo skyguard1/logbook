@@ -696,7 +696,7 @@ categories:
 
 <p>对于常规日志，平台还提供了原生支持的标准输出查看，将常级别日志打到标准输出，平台会提供查看功能。</p>
 
-<p></p>
+<p><img src="/logbook/images/restored/5397e4a877a99ceea90b.png" alt="图 26" width="2838" height="1522" loading="lazy" decoding="async"></p>
 
 <h3 id="3-8 监控-告警">3.8 监控/告警</h3>
 

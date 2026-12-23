@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Import KM-exported HTML articles into this Hexo knowledge base.
 
- - Reads HTML files from configured ~/Documents categories by default
+- Reads HTML and stages standalone PDF/Office files for private review
 - Extracts the main article body from the KM export HTML
 - Cleans title metadata to remove company / department / platform suffixes
 - Writes imported articles into source/_posts/<category>/
@@ -15,11 +15,14 @@ import re
 import shutil
 from dataclasses import dataclass
 from datetime import datetime
+from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
-from typing import Iterable, Optional
-from urllib.parse import unquote
+from typing import Callable, Iterable, Optional
+from urllib.parse import unquote, urlsplit
 
+from bs4 import BeautifulSoup, Comment
+from import_algorithm_html import INTERNAL, INTERNAL_URL, ORG_EMAIL, clean_references
 
 
 DEFAULT_SOURCES = {
@@ -75,7 +78,7 @@ IMAGE_DECORATION_CLASS_PATTERNS = [
 ]
 
 IMG_TAG_RE = re.compile(r"<img\b[^>]*?/?>", re.IGNORECASE)
-IMG_SRC_RE = re.compile(r'src\s*=\s*"([^"]*)"', re.IGNORECASE)
+IMG_SRC_RE = re.compile(r'''\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)')''', re.IGNORECASE)
 IMG_CLASS_RE = re.compile(r'class\s*=\s*"([^"]*)"', re.IGNORECASE)
 
 # Magic-byte sniffing so extension-less files (e.g. cos-file-url(3)) get the
@@ -371,34 +374,9 @@ def cleanup_article_html(content: str) -> str:
         r"<div[^>]*id=\"related-posts\"[\s\S]*?</div>\s*(?=<|$)",
         r'<div[^>]*class="related_posts[^"]*"[\s\S]*?</div>',
         r"<link[^>]+rel=\"stylesheet\"[^>]*>",
-        # Drop KM/oa platform promotion and explicit team attribution blocks.
-        r"<p\b[^>]*>[\s\S]*?(?:https?://[^\"'<\s]*\.(?:oa|woa)\.com|learn\.oa\.com|mk\.woa\.com)[\s\S]*?</p>",
-        r"<p\b[^>]*>\s*(?:From[:：]|作者[:：]|来源[:：])[^<]*</p>",
-        r"<p\b[^>]*>\s*平台与内容事业群[\s\S]*?</p>",
     ]
     for pattern in patterns:
         content = re.sub(pattern, "", content, flags=re.IGNORECASE)
-
-    # Internal KM/OA links identify the source organisation. Preserve useful
-    # anchor text where present, but drop empty in-page anchors and raw URLs.
-    def replace_internal_link(match: re.Match) -> str:
-        label = re.sub(r"<[^>]+>", "", match.group(1)).strip()
-        if not label or re.fullmatch(r"https?://\S+", label):
-            return ""
-        return label
-
-    internal_link = (
-        r'<a\b(?=[^>]*href=["\'][^"\']*(?:\.oa\.com|\.woa\.com)[^"\']*["\'])'
-        r'[^>]*>([\s\S]*?)</a>'
-    )
-    content = re.sub(internal_link, replace_internal_link, content, flags=re.IGNORECASE)
-    content = re.sub(r"https?://[^\s<]*(?:\.oa\.com|\.woa\.com)[^\s<]*", "", content, flags=re.IGNORECASE)
-    content = re.sub(
-        r"<blockquote\b[^>]*>[\s\S]*?(?:KM知识分享|K吧|技术分享|团队|部门)[\s\S]*?</blockquote>",
-        "",
-        content,
-        flags=re.IGNORECASE,
-    )
 
     content = re.sub(r"\s*<div[^>]*class=\"cl-preview-section\"[^>]*>\s*</div>\s*", "\n", content, flags=re.IGNORECASE)
     content = re.sub(r"<div[^>]*class=\"cl-preview-section\"[^>]*>", "", content, flags=re.IGNORECASE)
@@ -420,28 +398,27 @@ def cleanup_article_html(content: str) -> str:
             break
     content = "\n".join(lines)
 
-    content = re.sub(r"\n{3,}", "\n\n", content)
-    content = scrub_org_mentions(content)
-    return content.strip()
+    soup = BeautifulSoup(content, "html.parser")
+    for comment in soup.find_all(string=lambda s: isinstance(s, Comment)):
+        comment.extract()
+    for tag in soup.find_all(True):
+        for key, value in list(tag.attrs.items()):
+            decoded = unquote(str(value))
+            if key.startswith("on") or INTERNAL.search(decoded) or INTERNAL_URL.search(decoded):
+                del tag[key]
+    clean_references(soup, scrub_org_mentions, marker="")
+    return soup.decode_contents().strip()
 
 
 def scrub_org_mentions(content: str) -> str:
-    """Remove obvious company/department attribution from article body."""
-    for pattern in CONTENT_ORG_PATTERNS:
-        # Strip standalone attribution lines like "—— 腾讯xxx" / "作者：腾讯xxx".
-        content = re.sub(
-            rf"(?m)^[\s>]*(?:作者[:：]|来源[:：]|—+|--+)?\s*{pattern}.*$",
-            "",
-            content,
-        )
-        # Inline removal of brand mentions inside running text.
+    """Clean one text node, never the rest of its line or neighbouring HTML."""
+    content = INTERNAL_URL.sub("", ORG_EMAIL.sub("", content))
+    for pattern in ["平台与内容事业群", *CONTENT_ORG_PATTERNS]:
         content = re.sub(pattern, "", content)
-    content = re.sub(r"[ \t]+\n", "\n", content)
-    content = re.sub(r"\n{3,}", "\n\n", content)
     return content
 
 
-def extract_article_html(html_text: str) -> str:
+def extract_article_html(html_text: str, *, resolve_images: Optional[Callable[[str], str]] = None) -> str:
     for target in ("mce_view_content", "article_content"):
         parser = ElementInnerHTMLExtractor(target)
         parser.feed(html_text)
@@ -459,6 +436,10 @@ def extract_article_html(html_text: str) -> str:
             )
         raise ValueError("Could not locate article content container")
 
+    # The literal _files directory often includes the organisation being
+    # redacted. Resolve it while the original path is still intact.
+    if resolve_images is not None:
+        content = resolve_images(content)
     return cleanup_article_html(content)
 
 
@@ -509,8 +490,9 @@ def write_article(
     used_slugs.add(slug)
 
     html_text = source_path.read_text(encoding="utf-8", errors="ignore")
-    article_html = extract_article_html(html_text)
-    article_html = process_images(article_html, source_path, category, slug)
+    article_html = extract_article_html(
+        html_text, resolve_images=lambda html: process_images(html, source_path, category, slug)
+    )
     body = build_front_matter(title, category, source_path) + article_html + "\n"
 
     if overwrite or not output_path.exists():
@@ -524,11 +506,10 @@ def process_images(html: str, source_path: Path, category: str, slug: str) -> st
     and rewrite <img src> to a site-root URL Hexo will serve. Drop decoration
     images (avatars, QR codes, KM iconography) and templated/broken refs.
     """
-    source_dir = source_path.parent
+    source_dir = source_path.parent.resolve()
     dest_dir = ASSETS_ROOT / category / slug
-    # Reset asset dir so stale images from previous runs don't accumulate.
-    if dest_dir.exists():
-        shutil.rmtree(dest_dir)
+    # Files are content-addressed. A partial export must not unlink images
+    # still referenced by the previous post (including overwrite=False).
 
     def is_decoration(tag: str) -> bool:
         cls_match = IMG_CLASS_RE.search(tag)
@@ -544,30 +525,21 @@ def process_images(html: str, source_path: Path, category: str, slug: str) -> st
         src_match = IMG_SRC_RE.search(tag)
         if not src_match:
             return tag
-        src = src_match.group(1).strip()
-        if not src or src.startswith("<%") or src.startswith("data:"):
+        src = unescape(src_match.group(1) or src_match.group(2) or "").strip()
+        parts = urlsplit(src)
+        if parts.scheme or parts.netloc:
+            return tag if parts.scheme in {"http", "https"} or src.startswith("//") else ""
+        rel = Path(unquote(parts.path))
+        if rel.is_absolute() or ".." in rel.parts or not any(p.endswith("_files") for p in rel.parts[:-1]):
             return ""
-        if "_files/" not in src:
-            # Leave external/absolute URLs alone (rare but safe to keep).
-            if src.startswith(("http://", "https://", "//")):
-                return tag
-            return ""
-
-        rel = unquote(src)
-        if rel.startswith("./"):
-            rel = rel[2:]
         local_path = (source_dir / rel).resolve()
-        if not local_path.is_file():
+        if not local_path.is_relative_to(source_dir) or not local_path.is_file():
             return ""
 
         data = local_path.read_bytes()
         ext = sniff_image_ext(data)
         if not ext:
-            suffix = local_path.suffix.lower().lstrip(".")
-            if suffix in {"png", "jpg", "jpeg", "gif", "svg", "webp", "bmp"}:
-                ext = "jpg" if suffix == "jpeg" else suffix
-            else:
-                return ""
+            return ""
 
         digest = hashlib.md5(data).hexdigest()[:12]
         dest_name = f"{digest}.{ext}"
@@ -577,9 +549,18 @@ def process_images(html: str, source_path: Path, category: str, slug: str) -> st
             dest_path.write_bytes(data)
 
         url = f"{SITE_ROOT}images/{category}/{slug}/{dest_name}"
-        return IMG_SRC_RE.sub(f'src="{url}"', tag, count=1)
+        return f'<img src="{url}" alt="图示" loading="lazy">'
 
-    return IMG_TAG_RE.sub(replace, html)
+    result = IMG_TAG_RE.sub(replace, html)
+    if 'data-attr-org-src-id' not in result:
+        return result
+
+    # Only suppress the viewer's repeated placeholders when an adjacent
+    # full-size image was restored. Otherwise keep the legacy render fallback.
+    placeholder = re.compile(r'<img\b(?![^>]*\ssrc\s*=)[^>]*\sdata-attr-org-src-id="([^"]+)"[^>]*>', re.I)
+    prefix = f'<img src="{SITE_ROOT}images/{category}/{slug}/'
+    paired = {m[1] for m in placeholder.finditer(result) if result[m.end():].lstrip().startswith(prefix)}
+    return placeholder.sub(lambda m: '' if m[1] in paired else m[0], result)
 
 
 def update_readme(imported: list[ImportedArticle]) -> None:
@@ -588,40 +569,11 @@ def update_readme(imported: list[ImportedArticle]) -> None:
     for category_dir in sorted(path for path in POSTS_ROOT.iterdir() if path.is_dir()):
         grouped[category_dir.name] = sorted(category_dir.glob("*.md"))
 
-    lines = [
-        "# logbook",
-        "",
-        "个人知识库（Hexo）。",
-        "",
-        "## 导入 HTML 文章",
-        "",
-        "来源目录默认使用：",
-        "",
-        "- `~/Documents/深度学习`",
-        "- `~/Documents/kubernetes`",
-        "- `~/Documents/linux`",
-        "- `~/Documents/es`",
-        "",
-        "执行导入：",
-        "",
-        "```zsh",
-        "python3 tools/import_km_html.py",
-        "# 仅导入深度学习资料",
-        "python3 tools/import_km_html.py --only deep-learning",
-        "```",
-        "",
-        "本地预览：",
-        "",
-        "```zsh",
-        "npm install",
-        "npm run server",
-        "```",
-        "",
-        "## 已导入分类",
-        "",
-        README_SENTINEL,
-        "",
-    ]
+    readme = REPO_ROOT / "README.md"
+    header = readme.read_text(encoding="utf-8") if readme.exists() else "# logbook"
+    if README_SENTINEL not in header:
+        header = header.rstrip() + "\n\n## 已导入分类\n\n" + README_SENTINEL
+    lines = [header.partition(README_SENTINEL)[0] + README_SENTINEL, ""]
 
     for category in sorted(grouped):
         lines.append(f"### {category}")
@@ -631,7 +583,7 @@ def update_readme(imported: list[ImportedArticle]) -> None:
             lines.append(f"- `{rel}`")
         lines.append("")
 
-    (REPO_ROOT / "README.md").write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
+    readme.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
 
 
 def parse_args() -> argparse.Namespace:
@@ -673,12 +625,20 @@ def main() -> None:
             "use --only es/linux/kubernetes here for other categories. No files changed."
         )
 
+    from import_documents import stage_sources
+    try:
+        stage_sources(sources, REPO_ROOT)
+    except (ValueError, OSError) as exc:
+        raise SystemExit(f"Document import failed: {exc}") from exc
+
     imported: list[ImportedArticle] = []
     for category, source_dir in sources.items():
+        files = list(iter_source_files(source_dir))
+        if not files:
+            continue
         if args.replace_category:
             shutil.rmtree(POSTS_ROOT / category, ignore_errors=True)
             shutil.rmtree(ASSETS_ROOT / category, ignore_errors=True)
-        files = list(iter_source_files(source_dir))
         used_slugs: set[str] = set()
         for source_path in files:
             try:
@@ -686,7 +646,8 @@ def main() -> None:
             except ValueError as exc:
                 print(f"! Skipped [{category}] {source_path.name}: {exc}")
 
-    update_readme(imported)
+    if imported:
+        update_readme(imported)
 
     print(f"Imported {len(imported)} article(s)")
     for article in imported:

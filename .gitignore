@@ -12,5 +12,7 @@ db.json
 
 node_modules/
 public/
+# Local document imports can contain unreviewed screenshots and watermarks.
+/.document-review/
 .deploy*/
 _multiconfig.yml

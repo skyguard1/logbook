@@ -9,11 +9,11 @@ categories:
 
 <p>本次分享内容主要分为以下几个部分：首先介绍 ES 在海量规模应用的背景，然后是我们遇到的痛点与挑战，接下来针对这些痛点与挑战，剖析我们对 ES 做的内核优化，最后介绍我们的开源贡献以及未来的规划。</p>
 
-<p style=""></p>
+<p style=""><img src="/logbook/images/restored/86b4cb7931fe88127001.png" alt="图 1" width="800" height="450" loading="lazy" decoding="async"></p>
 
 <h1 id="一-ES在的海量规模背景">一、ES在的海量规模背景</h1>
 
-<p style=""></p>
+<p style=""><img src="/logbook/images/restored/3498b907a5ae5f3843ae.png" alt="图 2" width="800" height="450" loading="lazy" decoding="async"></p>
 
 <p>先来看看 ES 在的主要应用场景。ES 是一个实时的分布式搜索分析引擎，目前很多用户对 ES 的印象还是准实时，实际上在6.8版本之后官方文档已经将 near real-time 改为了 real-time：<br>
 <strong>"Elasticsearch provides real-time search and analytics for all types of data."</strong><br>
@@ -30,13 +30,13 @@ ES 在写入完毕刷新之前，是可以通过 getById 的方式实时获取�
 
 <p>目前 ES 在公有云、专有云以及内部云上面均有提供服务，可以广泛的满足公司内外客户的业务需求。公有云上的使用场景非常丰富，专有云主要实现标准化交付和自动化运维，内部云上的 ES 都是 PB 级的超大规模集群。</p>
 
-<p style=""></p>
+<p style=""><img src="/logbook/images/restored/60e1b9c595de2255debf.png" alt="图 3" width="800" height="450" loading="lazy" decoding="async"></p>
 
 <h1 id="二-痛点与挑战">二、痛点与挑战</h1>
 
 <p>在这些丰富的应用场景，以及海量的规模背景下，我们也遇到了很多的痛点与挑战。主要覆盖在可用性、性能、成本以及扩展性方面。</p>
 
-<p style=""></p>
+<p style=""><img src="/logbook/images/restored/37f6799a7d40f61785cc.png" alt="图 4" width="800" height="450" loading="lazy" decoding="async"></p>
 
 <ul>
 <li><strong>可用性：</strong> 最常见的问题是节点因高负载 OOM，或者整个集群因高负载而雪崩。这些痛点使我们很难保障 SLA，尤其是在搜索场景， 可用性要求4个9以上。</li>
@@ -49,7 +49,7 @@ ES 在写入完毕刷新之前，是可以通过 getById 的方式实时获取�
 
 <p>ES 使用姿势、参数调优等在社区有很多的案例和经验可以借鉴，但很多的痛点和挑战是无法通过简单的调优来解决的，这个时候就需要从内核层面做深度的优化，来不断完善这个优秀的开源产品。接下来就是本次分享的核心部分，我们来看看是如何在内核层面对 ES 做优化的。</p>
 
-<p style=""></p>
+<p style=""><img src="/logbook/images/restored/cbba2ac627156dac6880.png" alt="图 5" width="800" height="450" loading="lazy" decoding="async"></p>
 
 <p>首先介绍可用性优化部分。总体来说，原生版本在可用性层面有三个层面的问题：</p>
 
@@ -61,17 +61,17 @@ ES 在写入完毕刷新之前，是可以通过 getById 的方式实时获取�
 
 <p>接下来针对用户在可用性层面常遇到的两类问题展开分析。一类是高并发请求压垮集群，另一类是单个大查询大挂节点。</p>
 
-<p style=""></p>
+<p style=""><img src="/logbook/images/restored/2ec48525e8e023263a6c.png" alt="图 6" width="800" height="450" loading="lazy" decoding="async"></p>
 
 <p>先来看第一类场景，高并发请求压垮集群。例如早期我们内部一个日志集群，写入量一天突增 5 倍，集群多个节点 Old GC 卡住脱离集群，集群 RED，写入停止，这个痛点确实有点痛。我们对挂掉的节点做了内存分析，发现大部分内存是被反序列化前后的写入请求占用。我们来看看这些写入请求是堆积在什么位置。</p>
 
-<p style=""></p>
+<p style=""><img src="/logbook/images/restored/8645f8565cfa37633f6a.png" alt="图 7" width="800" height="450" loading="lazy" decoding="async"></p>
 
 <p>ES high level 的写入流程，用户的写入请求先到达其中一个数据节点，我们称之为数据节点。然后由该协调节点将请求转发给主分片所在节点进行写入，主分片写入完毕再由主分片转发给从分片写入，最后返回给客户端写入结果。右边是更细节的写入流程，而我们从堆栈中看到的写入请求堆积的位置就是在红色框中的接入层，节点挂掉的根因是协调节点的接入层内存被打爆。</p>
 
 <p>找到了问题的原因，接下来介绍我们的优化方案。</p>
 
-<p style=""></p>
+<p style=""><img src="/logbook/images/restored/ba6682e952d0862f3f01.png" alt="图 8" width="800" height="450" loading="lazy" decoding="async"></p>
 
 <p>针对这种高并发场景，我们的优化方案是服务限流。除了要能控制并发请求数量，还要能精准的控制内存资源，因为内存资源不足是主要的矛盾。另外通用性要强，能作用于各个层级实现全链限流。</p>
 
@@ -81,17 +81,17 @@ ES 在写入完毕刷新之前，是可以通过 getById 的方式实时获取�
 
 <p>我们的优化方案是基于内存资源的漏桶策略。我们将节点 JVM 内存作为漏桶的资源，当内存资源足够的时候，请求可以正常处理，当内存使用量到达一定阈值的时候分区间阶梯式平滑限流。例如图中浅黄色的区间限制写入，深黄色的区间限制查询，底部红色部分作为预留 buffer，预留给处理中的请求、merge 等操作，以保证节点内存的安全性。</p>
 
-<p style=""></p>
+<p style=""><img src="/logbook/images/restored/81143c2e8bb888e3d1cb.png" alt="图 9" width="800" height="450" loading="lazy" decoding="async"></p>
 
 <p>限流方案里面有一个挑战是，我们如何才能实现平滑限流？因为采用单一的阈值限流很容易出现请求抖动，例如请求一上来把内存打上去马上触发限流，而放开一点点请求又会涌进来把内存打上去。我们的方案是设置了高低限流阈值区间，在这个区间中，基于余弦变换实现请求数和内存资源之间的平滑限流。当内存资源足够的时候，请求通过率 100%，当内存到达限流区间逐步上升的时候，请求通过率随之逐步下降。而当内存使用量下降的时候，请求通过率也会逐步上升，不会一把放开。通过实际测试，平滑的区间限流能在高压力下保持稳定的写入性能。</p>
 
 <p>我们基于内存资源的区间平滑限流策略是对原生版本基于请求数漏桶策略的有效补充，并且作用范围更广，覆盖协调节点、数据节点的接入层和传输层，并不会替代原生的限流方案。</p>
 
-<p style=""></p>
+<p style=""><img src="/logbook/images/restored/1fb717e7627e03251d6f.png" alt="图 10" width="800" height="450" loading="lazy" decoding="async"></p>
 
 <p>接下来介绍单个大查询打挂节点的场景。例如我们在分析场景，做多层嵌套聚合，有时候请求返回的结果集比较大，那么这个时候极有可能这一个请求就会将节点打挂。我们对聚合查询流程进行分析，请求到达协调节点之后，会拆分为分片级子查询请求给目标分片所在数据节点进行子聚合，最后协调节点收集到完整的分片结果后进行归并、聚合、排序等操作。这里的主要问题点是，协调节点大量汇聚结果反序列化后内存膨胀，以及二次聚合产生新的结果集打爆内存。</p>
 
-<p style=""></p>
+<p style=""><img src="/logbook/images/restored/181625b95e62788a9318.png" alt="图 11" width="800" height="450" loading="lazy" decoding="async"></p>
 
 <p>针对上面单个大查询的问题，下面介绍我们的优化方案。优化方案的要点是内存膨胀预估加流式检查。<br>
 我们先来看下原生方案，原生版本是直接限制最大返回结果桶数，默认一万，超过则请求返回异常。这种方式面临的挑战是，在分析场景结果数十万、百万是常态，默认一万往往不够，调整不灵活，调大了内存可能还是会崩掉，小了又不能满足业务需求。</p>
@@ -107,7 +107,7 @@ ES 在写入完毕刷新之前，是可以通过 getById 的方式实时获取�
 
 <p>前面介绍了两种比较典型的用户常遇到的可用性问题。接下来对整个可用性优化做一个总结。</p>
 
-<p style=""></p>
+<p style=""><img src="/logbook/images/restored/ee79e282df46e7153a45.png" alt="图 12" width="800" height="450" loading="lazy" decoding="async"></p>
 
 <p>首先我们结合自研的优化方案和原生的方案实现了系统性的全链路限流。左图中黄色部分为自研优化，其它为原生方案。覆盖执行引擎层、传输层和接入层。另外我们对内存也做了相关的优化，内存利用率优化主要是针对写入场景，例如单条文档字段数过多上千个，每个字段值在写入过程中都会申请固定大小的 buffer，字段数过多的时候内存浪费严重，优化方案主要是实现弹性的内存 buffer。内存回收策略，这里不是指 GC 策略，主要是对于有些例如读写异常的请求及时进行内存回收。JVM GC 债务管理主要是评估 JVM Old GC 时常和正常工作时常的比例来衡量 JVM 的健康情况，特殊情况会重启 JVM 以防止长时间 hang 死。</p>
 
@@ -116,13 +116,13 @@ ES 在写入完毕刷新之前，是可以通过 getById 的方式实时获取�
 <p>下面部分是我们可用性优化相关的 PR。除了前面介绍的协调节点流式检查和内存膨胀预估以外，还包括单个查询内存限制，这个也很有用，因为有些场景如果单个查询太大会影响其它所有的请求。以及滚动重启速度优化，大集群单个节点的重启时间从 10 分钟降至 1 分钟以内，这个优化在 7.5 版本已经被合并了。如果大家遇到大集群滚动重启效率问题可以关注。</p>
 
 <p style="">接下来介绍性能优化。<br>
-</p>
+<img src="/logbook/images/restored/4aaf208f487156289020.png" alt="图 13" width="800" height="450" loading="lazy" decoding="async"></p>
 
 <p>性能优化的场景主要分为写入和查询。写入的代表场景包括日志、监控等海量时序数据场景，一般能达到千万级吞吐。带 id 的写入性能衰减一倍，因为先要查询记录是否存在。查询包含搜索场景和分析场景，搜索服务主要是高并发，低延时。聚合分析主要以大查询为主，内存、CPU开销高。</p>
 
 <p>我们看下性能的影响面，左半部分硬件资源和系统调优一般是用户可以直接掌控的，比如资源不够扩容，参数深度调优等。右半部分存储模型和执行计划涉及到内核优化，用户一般不容易直接调整。接下来我们重点介绍一下这两部分的优化。</p>
 
-<p style=""></p>
+<p style=""><img src="/logbook/images/restored/c8029cb04b0271b69812.png" alt="图 14" width="800" height="450" loading="lazy" decoding="async"></p>
 
 <p>首先是存储模型优化。我们知道 ES 底层 Lucene 是基于 LSM Tree 的数据文件。原生默认的合并策略是按文件大小相似性合并，默认一次固定合并 10 个文件，近似分层合并。这种合并方式的最大优点是合并高效，可以快速降低文件数；主要问题是数据不连续，这样会导致我们在查询的时候文件裁剪的能力很弱，比如查询最近一小时的数据，很有可能一小时的文件被分别合并到了几天前的文件中去了，导致需要遍历的文件增加了。</p>
 
@@ -134,7 +134,7 @@ ES 在写入完毕刷新之前，是可以通过 getById 的方式实时获取�
 
 <p>前面介绍了底层文件的存储模型优化，我们再来向上层看看执行引擎的优化。</p>
 
-<p style=""></p>
+<p style=""><img src="/logbook/images/restored/05cb054b98816f990474.png" alt="图 15" width="800" height="450" loading="lazy" decoding="async"></p>
 
 <p>我们拿一个典型的场景来进行分析。ES 里面有一种聚合叫 Composite 聚合大家可能都比较了解，这个功能是在 6.5 版本正式 GA 发布的。它的目的是为了支持多字段的嵌套聚合，类似 MySQL 的 group by 多个字段；另外可以支持流式聚合，即以翻页的形式分批聚合结果。用法就像左边贴的查询时聚合操作下面指定 composite 关键字，并指定一次翻页的长度，和 group by 的字段列表。那么每次拿到的聚合结果会伴随着一个 after key 返回，下一次查询拿着这个 after key 就可以查询下一页的结果。</p>
 
@@ -142,14 +142,14 @@ ES 在写入完毕刷新之前，是可以通过 getById 的方式实时获取�
 
 <p>很显然这里面存在性能问题，因为每次拉取结果都需要全量遍历一遍所有文档，并未实现真正的翻页。接下来我们提出优化方案。</p>
 
-<p style=""></p>
+<p style=""><img src="/logbook/images/restored/d5f0a113c48b6bf41a74.png" alt="图 16" width="800" height="450" loading="lazy" decoding="async"></p>
 
 <p>我们的优化方案主要是利用 index sorting 实现 after key 跳转以及提前结束（early termination）。<br>
 数据有序才能实现真正的流式聚合，index sorting 也是在 6.5 版本里面引入的，可以支持文档按指定字段排序。但遗憾的是聚合查询并没有利用数据有序性。我们可以进行优化，此时大顶堆我们仍然保留，我们只需要按照文档的顺序提取指定 size 的文档数即可马上返回，因为数据有序。下一次聚合的时候，我们可以直接根据请求携带的 after key 做跳转，直接跳转到指定位置继续向后遍历指定 size 的文档数即可返回。这样避免了每次翻页全量遍历，大幅提升查询性能。这里有一个挑战点，假设数据的顺序和用户查询的顺序不一致优化还能生效吗？实际可以的，逆序场景不能实现 after key 跳转因为 lucene 底层不能支持文档反向遍历，但提前结束的优化仍然生效，仍然可以大幅提升效率。这个优化方案我们是和官方研发协作开发的，因为我们在优化的同时，官方也在优化，但我们考虑的更全面覆盖了数据顺序和请求顺序不一致的优化场景，最终我们和官方一起将方案进行了整合。该优化方案已经在 7.6 合并，大家可以试用体验。</p>
 
 <p>前面从底层的存储模型到上层的执行引擎分别举例剖析了优化，实际上我们在性能层面还做了很多的优化。从底层的存储模型到执行引擎，到优化器，到上层的缓存策略基本都有覆盖。下图中左边是优化项，中间是优化效果，右边是有代表性的优化的 PR 列表。</p>
 
-<p style=""></p>
+<p style=""><img src="/logbook/images/restored/66e3784f2da8ae0b17e2.png" alt="图 17" width="800" height="450" loading="lazy" decoding="async"></p>
 
 <p>这里简单再介绍一下其它的 PR 优化，中间这个 translog 刷新过程中锁的粗化优化能将整体写入性能提升 20%；这个 lucene 层面的文件裁剪优化，它能将带 id 写入场景性能提升一倍，当然查询也是，因为带 id 的写入需要先根据 id 查询文档是否存在，它的优化主要是在根据 id 准备遍历查询一个 segment 文件的时候，能快速根据这个 segment 所统计的最大最小值进行裁剪，如果不在范围则快速裁剪跳过，避免遍历文档；最下面的一个 PR 是缓存策略的优化，能避免一些开销比较大的缓存，大幅的降低查询毛刺。</p>
 
@@ -157,11 +157,11 @@ ES 在写入完毕刷新之前，是可以通过 getById 的方式实时获取�
 
 <p>接下来我们再看成本优化。在日志、时序等大规模数据场景下，集群的 CPU、内存、磁盘的成本占比是 1 比 4 比 8。例如一般 16 核 64GB，2-5 TB 磁盘节点的成本占比大概是这个比例。因此成本的主要瓶颈在于磁盘和内存。</p>
 
-<p style=""></p>
+<p style=""><img src="/logbook/images/restored/5f3a56937897db2b8749.png" alt="图 18" width="800" height="450" loading="lazy" decoding="async"></p>
 
 <p>成本优化的主要目标是存储成本和内存成本，我们先来看下存储成本。</p>
 
-<p style=""></p>
+<p style=""><img src="/logbook/images/restored/3baf1a4874e06c412609.png" alt="图 19" width="800" height="450" loading="lazy" decoding="async"></p>
 
 <p>我们先来看一个场景，整个监控是基于 ES 的，单个集群平均写入千万每秒，业务需要保留至少半年的数据供查询。我们按照这个吞吐来计算成本，1000万 QPS 乘以时间乘以单条文档平均大小再乘以主从两个副本总共大约 14 PB 存储，大约需要 1500 台热机型物理机。这显然远远超出了业务成本预算，那我们如何才能既满足业务需求又能实现低成本呢？</p>
 
@@ -175,19 +175,19 @@ ES 在写入完毕刷新之前，是可以通过 getById 的方式实时获取�
 
 <p>下面介绍一下我们最新的 Rollup 方案的要点。</p>
 
-<p style=""></p>
+<p style=""><img src="/logbook/images/restored/9146256ba20b474df784.png" alt="图 20" width="800" height="450" loading="lazy" decoding="async"></p>
 
 <p>总体来说 Rollup 优化方案主要是基于流式聚合加查询剪枝结合分片级并发来实现其高效性。流式聚合和查询剪枝的优化我们前面在性能优化部分已经介绍了，我们新的 Rollup 也利用了这些优化，这里不再展开。下面介绍一下分片级并发，及并发自动控制策略。</p>
 
 <p>正常的聚合查询，需要将请求发送给每个分片进行子聚合，在到协调节点做汇聚，两次聚合多路归并。我们通过给数据添加 routing 的方式让相同的对象落到相同的分片内，这样就只需要一层聚合，因为分片数据独立，多个数据对象可以实现分片级并发。 另外我们通过对 Rollup 任务资源预估，并感知集群的负载压力来自动控制并发度，这样对集群整体的影响能控制在一定的范围。右边的图是我们的优化效果，某个统计指标 30 天的存储量，天级的只需要 13 GB，小时级的只需要 250 GB，细粒度的会多一些，总体存储量下降了将近 10 倍。单个集群 150 台左右物理机即可搞定，成本缩减 10 倍。整体写入开销 rollup 资源消耗在 10% 以下。</p>
 
 <p style="">前面是存储成本优化，下面介绍内存成本优化。<br>
-<br>
+<img src="/logbook/images/restored/ffe8ebbdd534e0663813.png" alt="图 21" width="800" height="450" loading="lazy" decoding="async"><br>
 我们通过对线上集群进行分析，发现很多场景堆内内存使用率很高，而磁盘的使用率比较低。堆内存使用率为什么这么高呢？其中的 FST 即倒排索引占据了绝大部分堆内内存，而且这部分是常驻内存的。每 10 TB 的磁盘 FST 的内存消耗大概在 10 GB 到 15 GB 左右。</p>
 
 <p>我们能不能对 FST 这种堆内占用比较大的内存做优化？我们的想法是把它移至堆外（off-heap），按需加载，提升堆内内存利用率，降低 GC 开销，提升单个节点管理磁盘的能力。</p>
 
-<p style=""></p>
+<p style=""><img src="/logbook/images/restored/c198aa4f46fa30761b38.png" alt="图 22" width="800" height="450" loading="lazy" decoding="async"></p>
 
 <p>我们来看下 off-heap 相关的方案。首先原生版本目前也实现了 off-heap，方案是将 FST 对象放到 MMAP 中管理，这种方式实现简单，我们早期也采用了这种方式实现，但是由于 MMAP 属于 page cache 可能被系统回收掉，导致读盘操作，从而带来性能的 N 倍损耗，容易产生查询毛刺。</p>
 
@@ -195,7 +195,7 @@ ES 在写入完毕刷新之前，是可以通过 getById 的方式实时获取�
 
 <p>我们的优化方案也是在堆外建立 cache，保证 FST 的空间不受系统影响，另外我们会实现更精准的淘汰策略，提高内存使用率，再加上多级 cache 的管理模式来提升性能。这种方式实现起来比较复杂但收益还是很明显的，下面我们来看一下详细的实现。</p>
 
-<p style=""></p>
+<p style=""><img src="/logbook/images/restored/0dad7d0c6dce4c442904.png" alt="图 23" width="800" height="450" loading="lazy" decoding="async"></p>
 
 <p>我们的方案是通过 LRU cache + 零拷贝 + 两级 cache 的方式实现的。首先 LRU cache 是建立在堆外，堆内有访问 FST 需求的时候从磁盘加载到 cache 中。由于 Lucene 默认的访问 FST 的方式是一个堆内的 buffer，前期我们采用了直接从堆外拷贝到堆内的 buffer 方式实现，压测发现查询性能损耗 20%，主要是堆外向堆内 copy 占了大头。</p>
 
@@ -205,13 +205,13 @@ ES 在写入完毕刷新之前，是可以通过 getById 的方式实时获取�
 
 <p>下面是内存优化相关的效果和收益：</p>
 
-<p style=""></p>
+<p style=""><img src="/logbook/images/restored/e4c76f98ad18027c8b80.png" alt="图 24" width="800" height="450" loading="lazy" decoding="async"></p>
 
 <p>通过我们的内存优化后，内存开销、数据管理能力、GC 优势明显，性能持平略有优势。单个 FST 堆内占用只需要 100 个 byte 左右即 cache key 的大小。单节点磁盘管理能力，32GB heap 能到 50 TB 左右，相较原生版本 5-10 TB（需要深度调优）有 10 倍的提升。利用官方提供的 esrally 进行性能压测，发现堆内存使用量有大幅的下降，GC 时长也有缩减，性能基本持平。</p>
 
 <p>接下来是最后一块内核优化内容，扩展性优化。</p>
 
-<p style=""></p>
+<p style=""><img src="/logbook/images/restored/c4b780eed60ca7f86adb.png" alt="图 25" width="800" height="450" loading="lazy" decoding="async"></p>
 
 <p>我们先来看一下场景。ES 的元数据管理模型是，master 管理元数据，其它所有节点同步元数据。我们以建索引流程为例，来看看元数据的同步流程。首先是 master 分配分片，然后产生 diff 的元数据，发送给其它节点，等待大多数 master 节点返回，master 发送元数据应用请求，其它节点开始应用元数据，并根据新旧元数据推导出各自节点的分片创建任务。</p>
 
@@ -230,7 +230,7 @@ ES 在写入完毕刷新之前，是可以通过 getById 的方式实时获取�
 
 <p>为此，我们提出了扩展性优化方案。</p>
 
-<p style=""></p>
+<p style=""><img src="/logbook/images/restored/18fee906086f2eaa4ebf.png" alt="图 26" width="800" height="450" loading="lazy" decoding="async"></p>
 
 <p>主要的优化内容包括：</p>
 
@@ -244,17 +244,17 @@ ES 在写入完毕刷新之前，是可以通过 getById 的方式实时获取�
 
 <p>前面就是所有的内核优化的内容。ES 是一款很优秀的开源大数据产品，我们将持续的建设。我们对公司内外提供了完整的托管平台，对 ES 内核各个层面做了系统性的增强优化，助力 Elastic Stack 在大数据生态中覆盖更多的场景，发展的更好。</p>
 
-<p style=""></p>
+<p style=""><img src="/logbook/images/restored/c00f527fb03362b9ed11.png" alt="图 27" width="800" height="450" loading="lazy" decoding="async"></p>
 
 <h1 id="四-开源贡献及未来规划">四、开源贡献及未来规划</h1>
 
-<p style=""></p>
+<p style=""><img src="/logbook/images/restored/a662477754c24a781237.png" alt="图 28" width="800" height="450" loading="lazy" decoding="async"></p>
 
 <p>在内部，我们实现了 ES 产品开源协同，共同优化完善 ES，避免不同的团队重复踩坑。同时我们也将优秀的方案积极的贡献给社区，和官方及社区的 ES 爱好者们共同推动 ES 的发展。以 ES 内核研发为代表的团队，截至目前我们共提交了二十多个 PR，其中有 70% 被合并，共有 6 位 ES/Lucene 的 contributor。</p>
 
 <p>未来，我们将持续的优化 ES，包括可用性，性能和成本等方面。可用性方面我们会加强 ES 的故障自愈能力，朝着自动驾驶的目标发展；性能方面，搜索场景 ES 是绝对的王者，多维分析领域还有很多可优化的地方，我们希望能进一步扩展 ES 在分析领域的应用场景。成本方面，存储与计算分离正在研发中，基于自研的共享文件系统 CFS，到时会进一步缩减成本，提升性能。</p>
 
 <p style="">本次分享的内容就全部结束了，感谢大家的关注！<br>
-<br>
+<img src="/logbook/images/restored/e007f5b92b3909cb62de.png" alt="图 29" width="1537" height="866" loading="lazy" decoding="async"><br>
 线上 PPT 的链接：<a href="https://elasticsearch.cn/slides/259" target="_blank">https://elasticsearch.cn/slides/259</a><br>
 分享过程中相关问题的答疑：<a href="https://elasticsearch.cn/article/13768" target="_blank">https://elasticsearch.cn/article/13768</a></p>

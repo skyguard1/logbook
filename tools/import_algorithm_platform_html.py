@@ -72,7 +72,6 @@ class AlgorithmPlatformScrubber(RecommenderSystemScrubber):
 
     def __call__(self, text):
         text = re.sub(r'【腾讯微创新奖\d*期】|【腾讯知文】|【博通技术干货】|【AI\s*LAB】', '', text, flags=re.I)
-        text = re.sub(r'(?:[A-Za-z0-9-]+\.)*(?:woa|oa)\.com\b[^\s<>"\'，。；（）)]*', '[内部链接已移除]', text, flags=re.I)
         return super().__call__(self.EXTRA_PLATFORM_ORGS.sub('', text))
 
     def title(self, path):

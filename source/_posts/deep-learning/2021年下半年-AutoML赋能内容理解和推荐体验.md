@@ -48,12 +48,12 @@ categories:
 <p> <img alt="" loading="lazy" src="/logbook/images/deep-learning/c14ca8470e20b1f9d8b4.png"/></p>
 <p>  </p>
 <ul><li><strong>技术方案之平台支持</strong></li>
-</ul><p>        目前AutoML能力可以在Venus的模型自动生产平台（[内部链接已移除]</p>
-<ol><li>Venus数据自动处理组件使用说明见[内部或本地链接已移除]</li>
-<li>特征自动抽取的使用说明见 [内部或本地链接已移除]</li>
-<li>Venus离线模型训练的超参搜索（e.g. batch_size, learning rate, seq_length, 优化器选择，轻量级网络结构等）HPO组件使用说明见 [内部或本地链接已移除]</li>
-<li>在线超参搜索（e.g. 推荐系统的多目标权重选择）的HPO组件使用说明见[内部或本地链接已移除]</li>
-<li>模型自动压缩NAS组件的使用说明见[内部或本地链接已移除]（注，NAS和算子优化统一在Venus推理组件上）</li>
+</ul><p>AutoML 可以在 Venus 的模型自动生产平台上以流水线（pipeline）的形式接入，也可以按需单独接入以下五个自动处理组件：</p>
+<ol><li>数据自动处理。</li>
+<li>特征自动抽取。</li>
+<li>离线超参搜索（HPO）：在模型训练时选择 batch_size、学习率、seq_length、优化器和轻量级网络结构等。</li>
+<li>在线超参搜索（HPO）：例如选择推荐系统中多个目标的权重。</li>
+<li>模型自动压缩（NAS）：NAS 和算子优化统一在 Venus 推理组件上完成。</li>
 </ol><p> </p>
 <p><strong>效果验证</strong></p>
 <p>      AutoML目前在多个业务线的线上落地应用，效果比较显著。下面从产品升级体验和成本节约两方面给出一些典型案例。</p>

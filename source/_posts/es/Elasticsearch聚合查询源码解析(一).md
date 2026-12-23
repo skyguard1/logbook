@@ -63,7 +63,7 @@ categories:
 <h2 id="AggregationPhrase">AggregationPhrase</h2>
 
 <p style="">AggregationPhrase和其它几种Phrase都实现了SearchPhrase, 入口方法为execute()<br>
-</p>
+<img src="/logbook/images/restored/438f5aa9ba7348793ce2.png" alt="图 1" width="2276" height="346" loading="lazy" decoding="async"></p>
 
 <h3 id="1-生成Aggregators列表">1.生成Aggregators列表</h3>
 
@@ -117,4 +117,4 @@ categories:
 
 <h3 id="核心类">核心类</h3>
 
-<p style=""></p>
+<p style=""><img src="/logbook/images/restored/20ee5f3601da10395b70.png" alt="图 2" width="1394" height="1122" loading="lazy" decoding="async"></p>
